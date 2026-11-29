@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your matches - CarMatch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- style.css first (shared stuff), then results.css (only for this page) -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/results.css">
+</head>
+<body>
+
+  <!-- NAVBAR (same as the other pages) -->
+  <header class="navbar">
+    <a href="index.html" class="logo">Car<span>Match</span></a>
+
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#browse">Browse cars</a>
+      <a href="index.html#about">About</a>
+      <a href="login.html" class="login-btn">Login</a>
+    </nav>
+  </header>
+
+  <main class="results-page">
+
+    <!-- TOP OF THE PAGE: title + the answers the person gave -->
+    <section class="results-head">
+      <p class="small-title">Your results</p>
+      <h1>Your top 3 matches</h1>
+      <p class="results-sub">Ranked by how well each car fits your answers.</p>
+
+      <!-- javascript fills this with small tags (budget, seats, fuel...) -->
+      <div class="chips" id="answer-chips"></div>
+    </section>
+
+    <!-- loading / error / empty messages show here -->
+    <div class="status" id="status">Finding your cars...</div>
+
+    <!-- the 3 car cards (javascript fills this) -->
+    <section class="results-grid" id="results"></section>
+
+    <!-- shown only when sample data is used instead of the backend -->
+    <p class="demo-note" id="demo-note" hidden>
+      Showing sample cars. The live recommendation service is not connected yet.
+    </p>
+
+    <div class="results-actions">
+      <a href="quiz.html" class="btn btn-outline">Retake the quiz</a>
+    </div>
+
+  </main>
+
+  <!-- FOOTER (same as the home page) -->
+  <footer class="footer">
+    <p class="logo">Car<span>Match</span></p>
+    <p>A university project built by [OUR TEAM NAMES].</p>
+    <p class="copyright">2026 CarMatch. All rights reserved.</p>
+  </footer>
+
+  <!-- sample cars first, then the page logic -->
+  <script src="js/mock-cars.js"></script>
+  <script src="js/results.js"></script>
+
+</body>
+</html>

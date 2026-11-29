@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dealers - CarMatch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Leaflet (the map library) css -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dealers.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">Car<span>Match</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#browse">Browse cars</a>
+      <a href="index.html#about">About</a>
+      <a href="login.html" class="login-btn">Login</a>
+    </nav>
+  </header>
+
+  <main class="dealers-page">
+    <a href="results.html" class="back-link">Back to results</a>
+
+    <h1 id="dealers-title">Dealers</h1>
+    <p class="dealers-sub" id="dealers-sub"></p>
+
+    <div class="dealers-filter">
+      <label for="city-select">City</label>
+      <select id="city-select">
+        <option value="all">All cities</option>
+        <option value="Cairo">Cairo</option>
+        <option value="Giza">Giza</option>
+        <option value="Alexandria">Alexandria</option>
+        <option value="Mansoura">Mansoura</option>
+      </select>
+    </div>
+
+    <!-- map on the left, list on the right -->
+    <div class="dealers-layout">
+      <div id="map"></div>
+      <div class="dealer-list" id="dealer-list"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p class="logo">Car<span>Match</span></p>
+    <p>A university project built by [OUR TEAM NAMES].</p>
+    <p class="copyright">2026 CarMatch. All rights reserved.</p>
+  </footer>
+
+  <!-- order matters: data first, then Leaflet, then our code -->
+  <script src="js/mock-cars.js"></script>
+  <script src="js/mock-dealers.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/dealers.js"></script>
+
+</body>
+</html>
