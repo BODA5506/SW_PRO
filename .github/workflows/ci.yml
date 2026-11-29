@@ -1,0 +1,127 @@
+name: SmartCar CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-check:
+    name: Backend - install and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check whether backend exists
+        id: backend
+        shell: bash
+        run: |
+          if [ -f backend/package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No backend/package.json found; backend checks are skipped for now."
+          fi
+
+      - name: Set up Node.js
+        if: steps.backend.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install backend dependencies
+        if: steps.backend.outputs.exists == 'true'
+        working-directory: backend
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Run backend tests
+        if: steps.backend.outputs.exists == 'true'
+        working-directory: backend
+        run: npm test --if-present
+
+      - name: Run backend lint script (if configured)
+        if: steps.backend.outputs.exists == 'true'
+        working-directory: backend
+        run: npm run lint --if-present
+
+  frontend-check:
+    name: Frontend - JavaScript syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          if [ ! -d frontend ]; then
+            echo "No frontend/ directory found; frontend checks are skipped for now."
+            exit 0
+          fi
+
+          mapfile -d '' js_files < <(find frontend -type f -name '*.js' -print0)
+
+          if [ ${#js_files[@]} -eq 0 ]; then
+            echo "No JavaScript files found under frontend/; nothing to syntax-check yet."
+            exit 0
+          fi
+
+          for file in "${js_files[@]}"; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+
+  database-check:
+    name: Database - validate PostgreSQL schema
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: smartcar
+          POSTGRES_PASSWORD: smartcar_ci_password
+          POSTGRES_DB: smartcar_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U smartcar -d smartcar_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate database schema
+        shell: bash
+        env:
+          PGPASSWORD: smartcar_ci_password
+        run: |
+          if [ -f database/schema.sql ]; then
+            psql -h localhost -U smartcar -d smartcar_test               -v ON_ERROR_STOP=1 -f database/schema.sql
+          else
+            echo "database/schema.sql not found; database schema validation is skipped for now."
+          fi
