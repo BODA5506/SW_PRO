@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car details - CarMatch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/car.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">Car<span>Match</span></a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#browse">Browse cars</a>
+      <a href="index.html#about">About</a>
+      <a href="login.html" class="login-btn">Login</a>
+    </nav>
+  </header>
+
+  <main class="car-page">
+    <a href="results.html" class="back-link">Back to results</a>
+
+    <!-- loading / not found message -->
+    <div class="page-message" id="status">Loading car...</div>
+
+    <!-- the car (hidden until javascript has the data) -->
+    <section class="car-detail" id="car-detail" hidden>
+
+      <div class="car-photo" id="car-photo"></div>
+
+      <div class="car-info">
+        <p class="small-title" id="car-condition"></p>
+        <h1 id="car-name"></h1>
+        <p class="car-price" id="car-price"></p>
+
+        <table class="spec-table">
+          <tbody id="spec-body"></tbody>
+        </table>
+
+        <div class="info-block">
+          <h3>Best for</h3>
+          <ul id="best-for"></ul>
+        </div>
+
+        <div class="info-block">
+          <h3>Strengths</h3>
+          <ul id="strengths"></ul>
+        </div>
+
+        <a href="dealers.html" class="btn" id="dealers-link">Find dealers</a>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="logo">Car<span>Match</span></p>
+    <p>A university project built by [OUR TEAM NAMES].</p>
+    <p class="copyright">2026 CarMatch. All rights reserved.</p>
+  </footer>
+
+  <script src="js/mock-cars.js"></script>
+  <script src="js/car.js"></script>
+
+</body>
+</html>
