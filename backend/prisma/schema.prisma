@@ -1,147 +1,102 @@
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  importFileExtension = "ts"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
-enum Role {
-  BUYER
-  SELLER
-  ADMIN
+model cars {
+  id              Int             @id @default(autoincrement())
+  brand           String          @db.VarChar(100)
+  brand_origin    String          @db.VarChar(100)
+  model           String          @db.VarChar(100)
+  year            Int
+  body_type       String          @db.VarChar(50)
+  fuel_type       String          @db.VarChar(50)
+  transmission    String          @db.VarChar(50)
+  seats           Int
+  fuel_economy    Int
+  safety          Int
+  comfort         Int
+  performance     Int
+  low_maintenance Int
+  description     String?
+  showroom_cars   showroom_cars[]
 }
 
-enum CarCondition {
-  NEW
-  USED
+model playing_with_neon {
+  id    Int    @id @default(autoincrement())
+  name  String
+  value Float? @db.Real
 }
 
-enum CarStatus {
-  ACTIVE
-  SOLD
-  ARCHIVED
+model question_options {
+  id           Int            @id @default(autoincrement())
+  question_id  Int
+  text         String         @db.VarChar(255)
+  value        String         @db.VarChar(100)
+  questions    questions      @relation(fields: [question_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_question_options_question")
+  user_answers user_answers[]
 }
 
-enum CategoryType {
-  SIZE
-  BODY_TYPE
+model questions {
+  id               Int                @id @default(autoincrement())
+  text             String
+  category         String             @db.VarChar(100)
+  type             String             @db.VarChar(50)
+  weight           Int
+  order_num        Int
+  question_options question_options[]
+  user_answers     user_answers[]
 }
 
-enum RequestStatus {
-  PENDING
-  ACCEPTED
-  REJECTED
+model showroom_cars {
+  id          Int       @id @default(autoincrement())
+  car_id      Int
+  showroom_id Int
+  price       Decimal   @db.Decimal(12, 2)
+  condition   String    @db.VarChar(50)
+  mileage_km  Int?
+  color       String?   @db.VarChar(50)
+  status      String    @db.VarChar(50)
+  cars        cars      @relation(fields: [car_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_showroom_cars_car")
+  showrooms   showrooms @relation(fields: [showroom_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_showroom_cars_showroom")
 }
 
-model User {
-  id               String            @id @default(uuid())
-  fullName         String
-  email            String            @unique
-  phone            String
-  nationalId       String?
-  role             Role              @default(BUYER)
-  sellerProfile    SellerProfile?
-  cars             Car[]
-  favorites        Favorite[]
-  compareLists     CompareList[]
-  purchaseRequests PurchaseRequest[] @relation("BuyerRequests")
-  createdAt        DateTime          @default(now())
+model showrooms {
+  id            Int             @id @default(autoincrement())
+  owner_id      Int
+  name          String          @db.VarChar(150)
+  city          String          @db.VarChar(100)
+  address       String?
+  latitude      Float?
+  longitude     Float?
+  phone         String?         @db.VarChar(30)
+  showroom_cars showroom_cars[]
+  users         users           @relation(fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_showrooms_owner")
 }
 
-model SellerProfile {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id])
-  companyName String
-  city        String
-  location    String
-  nationalId  String
+model user_answers {
+  id               Int              @id @default(autoincrement())
+  user_id          Int
+  question_id      Int
+  option_id        Int
+  created_at       DateTime         @default(now()) @db.Timestamptz(6)
+  question_options question_options @relation(fields: [option_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_answers_option")
+  questions        questions        @relation(fields: [question_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_answers_question")
+  users            users            @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_answers_user")
 }
 
-model Category {
-  id         String       @id @default(uuid())
-  type       CategoryType
-  name       String       @unique
-  sizeCars   Car[]        @relation("SizeCategory")
-  bodyCars   Car[]        @relation("BodyCategory")
-}
-
-model Car {
-  id               String            @id @default(uuid())
-  sellerId         String
-  seller           User              @relation(fields: [sellerId], references: [id])
-  name             String
-  brand            String
-  model            String
-  generation       String
-  year             Int
-  condition        CarCondition
-  color            String
-  price            Float
-  sizeCategoryId   String
-  sizeCategory     Category          @relation("SizeCategory", fields: [sizeCategoryId], references: [id])
-  bodyTypeId       String
-  bodyType         Category          @relation("BodyCategory", fields: [bodyTypeId], references: [id])
-  isChinese        Boolean           @default(false)
-  horsepower       Int
-  torqueNm         Float
-  engineCapacityCc Int
-  mileageKm        Int?
-  issuesHistory    String?
-  performanceScore Int               @default(3)
-  comfortScore     Int               @default(3)
-  safetyScore      Int               @default(3)
-  imageUrls        String[]
-  status           CarStatus         @default(ACTIVE)
-  favorites        Favorite[]
-  compareItems     CompareListItem[]
-  purchaseRequests PurchaseRequest[]
-  createdAt        DateTime          @default(now())
-}
-
-model Favorite {
-  id        String   @id @default(uuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  carId     String
-  car       Car      @relation(fields: [carId], references: [id])
-  createdAt DateTime @default(now())
-
-  @@unique([userId, carId])
-}
-
-model CompareList {
-  id        String            @id @default(uuid())
-  userId    String
-  user      User              @relation(fields: [userId], references: [id])
-  name      String
-  items     CompareListItem[]
-  createdAt DateTime          @default(now())
-}
-
-model CompareListItem {
-  id            String      @id @default(uuid())
-  compareListId String
-  compareList   CompareList @relation(fields: [compareListId], references: [id])
-  carId         String
-  car           Car         @relation(fields: [carId], references: [id])
-
-  @@unique([compareListId, carId])
-}
-
-model PurchaseRequest {
-  id              String        @id @default(uuid())
-  buyerId         String
-  buyer           User          @relation("BuyerRequests", fields: [buyerId], references: [id])
-  carId           String
-  car             Car           @relation(fields: [carId], references: [id])
-  buyerName       String
-  buyerPhone      String
-  buyerEmail      String
-  buyerNationalId String?
-  message         String?
-  status          RequestStatus @default(PENDING)
-  createdAt       DateTime      @default(now())
+model users {
+  id            Int            @id @default(autoincrement())
+  name          String         @db.VarChar(100)
+  email         String         @unique @db.VarChar(255)
+  password_hash String         @db.VarChar(255)
+  role          String         @db.VarChar(30)
+  created_at    DateTime       @default(now()) @db.Timestamptz(6)
+  showrooms     showrooms[]
+  user_answers  user_answers[]
 }

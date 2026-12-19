@@ -1,4 +1,7 @@
-﻿node_modules
+node_modules/
 .env
-.qodo
-.vscode
+.env.*
+!.env.example
+generated/
+prisma/generated/
+coverage/
