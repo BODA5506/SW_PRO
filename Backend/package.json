@@ -1,0 +1,52 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [
+    "Abdelrhman"
+  ],
+  "homepage": "https://github.com/BODA5506/SW_PRO#readme",
+  "bugs": {
+    "url": "https://github.com/BODA5506/SW_PRO/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BODA5506/SW_PRO.git"
+  },
+  "license": "ISC",
+  "author": "Abdelrhman_Mohamed",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+  "test": "echo \"Error: no test specified\" && exit 1",
+  "start": "tsx src/server.js",
+  "dev": "nodemon --exec tsx src/server.js"
+},
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
+    "@neondatabase/serverless": "^1.2.2",
+    "@prisma/adapter-neon": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "bcrypt": "^6.0.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "minimatch": "^11.0.1"
+  }
+}

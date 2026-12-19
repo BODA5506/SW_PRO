@@ -1,0 +1,153 @@
+/* ---------- CAR PAGE ---------- */
+.car-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 50px 60px 90px 60px;
+  min-height: 80vh;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 30px;
+  font-size: 14px;
+  color: var(--light-grey);
+}
+
+.back-link:hover {
+  color: var(--orange);
+}
+
+/* loading / not found message */
+.page-message {
+  text-align: center;
+  color: var(--light-grey);
+  padding: 60px 20px;
+}
+
+.page-message h2 {
+  font-size: 30px;
+  color: white;
+  margin-bottom: 10px;
+}
+
+.page-message p {
+  margin-bottom: 25px;
+}
+
+/* ---------- PHOTO + INFO SIDE BY SIDE ---------- */
+.car-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 50px;
+}
+
+/* the "hidden" attribute loses against display:flex, so we repeat it */
+.car-detail[hidden] {
+  display: none;
+}
+
+.car-photo {
+  flex: 1 1 50%;
+  min-height: 400px;
+  background-color: #222;
+  background-image: linear-gradient(135deg, #2a2a2a, #111);
+  background-size: cover;
+  background-position: center;
+  border-top: 3px solid var(--orange);
+}
+
+.car-info {
+  flex: 1 1 50%;
+}
+
+.car-info h1 {
+  font-size: 46px;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+
+.car-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  color: var(--orange);
+  margin-bottom: 25px;
+}
+
+/* ---------- SPEC TABLE ---------- */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 30px;
+}
+
+.spec-table th,
+.spec-table td {
+  text-align: left;
+  padding: 12px 0;
+  border-bottom: 1px solid #2a2a2a;
+  font-size: 15px;
+}
+
+.spec-table th {
+  width: 45%;
+  font-weight: 500;
+  color: var(--light-grey);
+}
+
+/* ---------- "BEST FOR" AND "STRENGTHS" LISTS ---------- */
+.info-block {
+  margin-bottom: 25px;
+}
+
+.info-block h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  color: var(--orange);
+  margin-bottom: 10px;
+}
+
+.info-block ul {
+  list-style: none;
+}
+
+.info-block li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--light-grey);
+}
+
+/* small orange tick before each line */
+.info-block li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid var(--orange);
+  border-bottom: 2px solid var(--orange);
+  transform: rotate(-45deg);
+}
+
+/* ---------- PHONE SCREENS ---------- */
+@media (max-width: 800px) {
+  .car-page {
+    padding: 40px 20px 70px 20px;
+  }
+
+  .car-detail {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .car-photo {
+    width: 100%;
+    min-height: 240px;
+  }
+
+  .car-info h1 {
+    font-size: 36px;
+  }
+}

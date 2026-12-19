@@ -1,0 +1,163 @@
+/* ---------- QUIZ PAGE ---------- */
+.quiz-page {
+  padding: 70px 20px;
+  min-height: 80vh;
+}
+
+.quiz-box {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 50px;
+  background-color: var(--dark-grey);
+  border-top: 3px solid var(--orange);
+}
+
+/* ---------- PROGRESS BAR ---------- */
+.progress-text {
+  color: var(--orange);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+/* the grey bar behind */
+.progress-bar {
+  height: 6px;
+  background-color: #333;
+  margin-bottom: 45px;
+}
+
+/* the orange bar on top (javascript changes its width) */
+#progress-fill {
+  height: 100%;
+  width: 12.5%;
+  background-color: var(--orange);
+  transition: width 0.3s;
+}
+
+/* ---------- QUESTIONS ---------- */
+/* all questions are hidden, only the one with class "active" shows */
+.question {
+  display: none;
+}
+
+.question.active {
+  display: block;
+}
+
+.question h2 {
+  font-size: 32px;
+  line-height: 1.3;
+  margin-bottom: 30px;
+}
+
+/* ---------- ANSWER OPTIONS ---------- */
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+/* hide the real radio circle, we style the text box instead */
+.option input {
+  display: none;
+}
+
+.option span {
+  display: block;
+  padding: 18px 20px;
+  background-color: var(--black);
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: var(--light-grey);
+  cursor: pointer;
+}
+
+.option span:hover {
+  border-color: var(--orange);
+}
+
+/* when the hidden radio is checked, style the box next to it */
+.option input:checked + span {
+  border-color: var(--orange);
+  background-color: var(--orange);
+  color: var(--black);
+  font-weight: 600;
+}
+
+/* ---------- SLIDER AND DROPDOWN ---------- */
+.budget-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  color: var(--orange);
+  margin-bottom: 20px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--orange);
+  cursor: pointer;
+}
+
+select {
+  width: 100%;
+  padding: 16px;
+  background-color: var(--black);
+  color: white;
+  border: 1px solid #333;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+/* ---------- BACK AND NEXT BUTTONS ---------- */
+.quiz-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 45px;
+}
+
+/* buttons do not copy the page font by default, so we tell them to */
+button.btn {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.back-btn {
+  background-color: transparent;
+  color: var(--light-grey);
+  border: 1px solid #444;
+}
+
+.back-btn:hover {
+  background-color: transparent;
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+/* Next button when no answer is picked yet */
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover {
+  background-color: var(--orange);
+  color: var(--black);
+}
+
+/* ---------- PHONE SCREENS ---------- */
+@media (max-width: 600px) {
+  .quiz-box {
+    padding: 30px 20px;
+  }
+
+  .question h2 {
+    font-size: 26px;
+  }
+
+  .options {
+    grid-template-columns: 1fr;
+  }
+}
