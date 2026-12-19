@@ -1,4 +1,6 @@
-﻿import { createCar, getAllActiveCars, getCarById, recommendCars } from "./cars.service.js";
+import { AppError } from "../../utils/AppError.js";
+import { asyncHandler } from "../../utils/asyncHandler.js";
+import { createCar, getAllActiveCars, getCarById, recommendCars } from "./cars.service.js";
 
 export async function addCar(req, res) {
   try {
@@ -9,24 +11,16 @@ export async function addCar(req, res) {
   }
 }
 
-export async function listCars(req, res) {
-  try {
-    const cars = await getAllActiveCars();
-    res.json(cars);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-}
+export const listCars = asyncHandler(async (req, res) => {
+  const cars = await getAllActiveCars(req.query);
+  res.json(cars);
+});
 
-export async function getCarDetails(req, res) {
-  try {
-    const car = await getCarById(req.params.id);
-    if (!car) return res.status(404).json({ error: "Car not found" });
-    res.json(car);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-}
+export const getCarDetails = asyncHandler(async (req, res) => {
+  const car = await getCarById(req.params.id);
+  if (!car) throw new AppError("Car not found", 404);
+  res.json(car);
+});
 
 export async function getRecommendations(req, res) {
   try {

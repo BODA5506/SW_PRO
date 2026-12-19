@@ -1,4 +1,4 @@
-﻿import prisma from "../../config/db.js";
+import prisma from "../../config/db.js";
 
 export async function createCar(data) {
   const {
@@ -59,9 +59,43 @@ export async function createCar(data) {
   });
 }
 
-export async function getAllActiveCars() {
+export async function getAllActiveCars(filters = {}) {
+  const {
+    search,
+    brand,
+    condition,
+    minPrice,
+    maxPrice,
+    year,
+    sizeCategoryId,
+    bodyTypeId,
+    isChinese,
+  } = filters;
+
+  const price = {};
+  if (minPrice !== undefined) price.gte = minPrice;
+  if (maxPrice !== undefined) price.lte = maxPrice;
+
   return prisma.car.findMany({
-    where: { status: "ACTIVE" },
+    where: {
+      status: "ACTIVE",
+      ...(brand ? { brand: { contains: brand, mode: "insensitive" } } : {}),
+      ...(condition ? { condition } : {}),
+      ...(year !== undefined ? { year } : {}),
+      ...(sizeCategoryId ? { sizeCategoryId } : {}),
+      ...(bodyTypeId ? { bodyTypeId } : {}),
+      ...(isChinese !== undefined ? { isChinese } : {}),
+      ...(Object.keys(price).length > 0 ? { price } : {}),
+      ...(search
+        ? {
+            OR: [
+              { name: { contains: search, mode: "insensitive" } },
+              { brand: { contains: search, mode: "insensitive" } },
+              { model: { contains: search, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+    },
     orderBy: { createdAt: "desc" },
     include: {
       sizeCategory: true,
