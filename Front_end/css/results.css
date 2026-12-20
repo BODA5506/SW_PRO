@@ -1,0 +1,261 @@
+/* ---------- RESULTS PAGE ---------- */
+.results-page {
+  padding: 70px 40px 90px 40px;
+  min-height: 80vh;
+}
+
+/* ---------- TOP OF THE PAGE ---------- */
+.results-head {
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto 50px auto;
+}
+
+.results-head h1 {
+  font-size: 52px;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+.results-sub {
+  color: var(--light-grey);
+  margin-bottom: 30px;
+}
+
+/* small tags that repeat the person's answers */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.chip {
+  padding: 7px 16px;
+  border: 1px solid #333;
+  border-radius: 20px;
+  background-color: var(--dark-grey);
+  color: var(--light-grey);
+  font-size: 13px;
+}
+
+/* ---------- STATUS MESSAGE (loading / error / empty) ---------- */
+.status {
+  text-align: center;
+  color: var(--light-grey);
+  padding: 40px 20px;
+}
+
+.status h2 {
+  font-size: 30px;
+  color: white;
+  margin-bottom: 10px;
+}
+
+.status p {
+  margin-bottom: 25px;
+}
+
+/* ---------- THE 3 CARDS ---------- */
+.results-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.result-card {
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--dark-grey);
+  border-top: 3px solid #333;
+}
+
+/* the best match gets the orange line, the others stay grey */
+.result-card.best {
+  border-top-color: var(--orange);
+}
+
+/* car photo: put photos in images/cars/<car id>.jpg
+   (if there is no photo you just see the dark gradient) */
+.car-image {
+  position: relative;
+  height: 190px;
+  background-color: #222;
+  background-image: linear-gradient(135deg, #2a2a2a, #111);
+  background-size: cover;
+  background-position: center;
+}
+
+.rank {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  padding: 5px 14px;
+  background-color: var(--black);
+  border: 1px solid var(--orange);
+  border-radius: 6px;
+  color: var(--orange);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 28px 25px 30px 25px;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.car-name {
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.car-meta {
+  color: var(--light-grey);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* the match percentage */
+.score {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.score strong {
+  display: block;
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--orange);
+}
+
+.score span {
+  font-size: 12px;
+  color: var(--light-grey);
+}
+
+.car-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  margin: 18px 0 14px 0;
+}
+
+/* small spec boxes: seats, fuel, gearbox */
+.specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.specs span {
+  padding: 6px 12px;
+  background-color: var(--black);
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--light-grey);
+}
+
+/* "Why this car" list */
+.why h3 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  color: var(--orange);
+  margin-bottom: 10px;
+}
+
+.why ul {
+  list-style: none;
+  margin-bottom: 28px;
+}
+
+.why li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 8px;
+  color: var(--light-grey);
+  font-size: 14px;
+}
+
+/* a small orange tick before each reason */
+.why li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  width: 8px;
+  height: 4px;
+  border-left: 2px solid var(--orange);
+  border-bottom: 2px solid var(--orange);
+  transform: rotate(-45deg);
+}
+
+/* buttons stay at the bottom of every card, even if the lists differ */
+.card-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.card-buttons .btn {
+  flex: 1;
+  text-align: center;
+  padding: 14px 10px;
+  letter-spacing: 1px;
+  font-size: 13px;
+}
+
+/* ---------- OUTLINE BUTTON ---------- */
+.btn-outline {
+  background-color: transparent;
+  color: var(--light-grey);
+  border: 1px solid #444;
+}
+
+.btn-outline:hover {
+  background-color: transparent;
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+/* ---------- BOTTOM ---------- */
+.demo-note {
+  text-align: center;
+  color: var(--light-grey);
+  font-size: 13px;
+  margin-top: 40px;
+}
+
+.results-actions {
+  text-align: center;
+  margin-top: 40px;
+}
+
+/* ---------- PHONE SCREENS ---------- */
+@media (max-width: 800px) {
+  .results-page {
+    padding: 50px 20px 70px 20px;
+  }
+
+  .results-head h1 {
+    font-size: 38px;
+  }
+
+  .result-card {
+    width: 100%;
+  }
+}

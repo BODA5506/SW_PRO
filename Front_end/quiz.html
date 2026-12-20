@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz - CarMatch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- style.css first (shared stuff), then quiz.css (only for this page) -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/quiz.css">
+</head>
+<body>
+
+  <!-- NAVBAR (same as the home page) -->
+  <header class="navbar">
+    <a href="index.html" class="logo">Car<span>Match</span></a>
+
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#browse">Browse cars</a>
+      <a href="index.html#about">About</a>
+      <a href="login.html" class="login-btn">Login</a>
+    </nav>
+  </header>
+
+  <!-- QUIZ -->
+  <main class="quiz-page">
+    <div class="quiz-box">
+
+<div id="questions-container"></div>
+
+<button onclick="submitAnswers()">
+  Submit Answers
+</button>
+
+<script src="js/api.js"></script>
+<script src="js/questions.js"></script>
+
+<script>
+  loadQuestions();
+</script>
+
+      <!-- progress -->
+      <p class="progress-text" id="progress-text">Question 1 of 8</p>
+      <div class="progress-bar">
+        <div id="progress-fill"></div>
+      </div>
+
+      <!-- Question 1: budget (slider) -->
+      <div class="question">
+        <h2>What is your maximum budget?</h2>
+        <p class="budget-value" id="budget-value">$30,000</p>
+        <input type="range" id="budget" min="5000" max="100000" step="1000" value="30000">
+      </div>
+
+      <!-- Question 2: seats -->
+      <div class="question">
+        <h2>How many people will usually ride in the car?</h2>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="seats" value="2">
+            <span>1 - 2 people</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="seats" value="4">
+            <span>3 - 4 people</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="seats" value="5">
+            <span>5 people</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="seats" value="7">
+            <span>6 or more</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Question 3: main use -->
+      <div class="question">
+        <h2>Where will you drive most?</h2>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="usage" value="city">
+            <span>In the city</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="usage" value="highway">
+            <span>On highways</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="usage" value="offroad">
+            <span>Off-road</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="usage" value="work">
+            <span>For work</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Question 4: fuel -->
+      <div class="question">
+        <h2>Which fuel do you prefer?</h2>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="fuel" value="petrol">
+            <span>Petrol</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="fuel" value="diesel">
+            <span>Diesel</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="fuel" value="hybrid">
+            <span>Hybrid</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="fuel" value="electric">
+            <span>Electric</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="fuel" value="any">
+            <span>No preference</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Question 5: transmission -->
+      <div class="question">
+        <h2>Automatic or manual?</h2>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="transmission" value="automatic">
+            <span>Automatic</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="transmission" value="manual">
+            <span>Manual</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="transmission" value="any">
+            <span>No preference</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Question 6: priority -->
+      <div class="question">
+        <h2>What matters most to you?</h2>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="priority" value="fuel_economy">
+            <span>Fuel economy</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="priority" value="comfort">
+            <span>Comfort</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="priority" value="performance">
+            <span>Performance</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="priority" value="safety">
+            <span>Safety</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="priority" value="low_maintenance">
+            <span>Low maintenance</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Question 7: new or used -->
+      <div class="question">
+        <h2>New or used?</h2>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="condition" value="new">
+            <span>New</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="condition" value="used">
+            <span>Used</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="condition" value="any">
+            <span>No preference</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Question 8: city (dropdown) -->
+      <div class="question">
+        <h2>Which city are you in?</h2>
+        <select id="city">
+          <option value="Cairo">Cairo</option>
+          <option value="Giza">Giza</option>
+          <option value="Alexandria">Alexandria</option>
+          <option value="Mansoura">Mansoura</option>
+        </select>
+      </div>
+
+      <!-- Back and Next buttons -->
+      <div class="quiz-buttons">
+        <button class="btn back-btn" id="back-btn">Back</button>
+        <button class="btn" id="next-btn">Next</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- our javascript file (at the end so the page loads first) -->
+  <script src="js/quiz.js"></script>
+
+</body>
+</html>
