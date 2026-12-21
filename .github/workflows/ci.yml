@@ -4,17 +4,18 @@ name: Backend CI
 on:
   push:
     branches:
-      - My_Project
+      - main
+      - My_Project_PR
     paths:
       - "Backend/**"
-      - ".github/workflows/backend-ci.yml"
+      - ".github/workflows/ci.yml"
 
   pull_request:
     branches:
-      - My_Project
+      - main
     paths:
       - "Backend/**"
-      - ".github/workflows/backend-ci.yml"
+      - ".github/workflows/ci.yml"
 
   workflow_dispatch:
 
