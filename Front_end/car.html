@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car details - CarMatch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/compare.css">
+  <link rel="stylesheet" href="css/car.css">
+</head>
+<body data-page="car">
+
+  <header id="site-header"></header>
+
+  <main class="car-page">
+    <div class="container">
+
+      <nav class="breadcrumb" id="breadcrumb">
+        <a href="index.html">Home</a> / <a href="cars.html">Cars</a>
+      </nav>
+
+      <!-- loading / not found message -->
+      <div class="page-message" id="status"><div class="loader"></div>Loading car...</div>
+
+      <!-- the car (hidden until javascript has the data) -->
+      <div id="car-detail" hidden>
+
+        <!-- TOP: picture on the left, main info on the right -->
+        <section class="car-top">
+          <div class="gallery">
+            <div class="main-photo" id="main-photo"></div>
+            <div class="colours">
+              <span>Preview colour</span>
+              <div class="swatches" id="swatches"></div>
+            </div>
+          </div>
+
+          <div class="car-summary">
+            <div class="summary-head">
+              <span class="badge" id="car-condition"></span>
+              <span class="demo-note small" id="demo-note" hidden>Sample data</span>
+            </div>
+            <h1 id="car-name"></h1>
+            <p class="car-sub" id="car-sub"></p>
+            <p class="car-price" id="car-price"></p>
+            <p class="car-monthly" id="car-monthly"></p>
+
+            <div class="quick-specs" id="quick-specs"></div>
+
+            <!-- simple loan calculator -->
+            <div class="finance">
+              <h3>Finance options</h3>
+              <div class="finance-row">
+                <label for="down">Down payment</label>
+                <strong id="down-value"></strong>
+              </div>
+              <input type="range" id="down" min="0" max="80" step="5" value="20">
+
+              <div class="finance-grid">
+                <div class="field">
+                  <label for="term">Term</label>
+                  <select id="term">
+                    <option value="24">24 months</option>
+                    <option value="36">36 months</option>
+                    <option value="48">48 months</option>
+                    <option value="60" selected>60 months</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="rate">Interest / year</label>
+                  <select id="rate">
+                    <option value="16">16%</option>
+                    <option value="20" selected>20%</option>
+                    <option value="24">24%</option>
+                    <option value="28">28%</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="finance-result">
+                <span>Estimated monthly payment</span>
+                <strong id="monthly"></strong>
+              </div>
+              <p class="hint">Estimate only. Your bank will give you the real numbers.</p>
+            </div>
+
+            <div class="car-actions" id="car-actions">
+              <a href="dealers.html" class="btn" id="dealers-link">Find showrooms</a>
+              <button type="button" class="btn btn-light" id="share-btn">Copy link</button>
+            </div>
+
+            <!-- shown for cars listed by a seller instead of a dealer -->
+            <div class="seller-box" id="seller-box" hidden></div>
+          </div>
+        </section>
+
+        <!-- BOTTOM: specs + highlights, and the price chart -->
+        <section class="car-bottom">
+          <div>
+            <div class="panel">
+              <h2>Specifications</h2>
+              <div class="spec-grid" id="spec-grid"></div>
+            </div>
+
+            <div class="panel">
+              <h2>About this car</h2>
+              <p id="car-description"></p>
+              <div class="highlights">
+                <div>
+                  <h3>Best for</h3>
+                  <ul class="tick-list" id="best-for"></ul>
+                </div>
+                <div>
+                  <h3>Strengths</h3>
+                  <ul class="tick-list" id="strengths"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Price compared to similar cars</h2>
+            <p class="panel-sub" id="chart-sub"></p>
+            <div class="price-chart" id="price-chart"></div>
+          </div>
+        </section>
+
+        <section class="similar" id="similar-section" hidden>
+          <h2>Similar cars</h2>
+          <div class="car-grid" id="similar"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/mock-cars.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/car.js"></script>
+</body>
+</html>

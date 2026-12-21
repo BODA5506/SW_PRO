@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find my car - CarMatch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/quiz.css">
+</head>
+<body data-page="quiz">
+
+  <header id="site-header"></header>
+
+  <main class="quiz-page">
+
+    <!-- LEFT: the questions -->
+    <section class="quiz-side">
+      <div class="quiz-inner">
+
+        <div class="quiz-top">
+          <span class="eyebrow">CarMatch quiz</span>
+          <span class="source" id="source"></span>
+        </div>
+
+        <p class="progress-text" id="progress-text">Loading questions...</p>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+
+        <!-- quiz.js puts the questions here (loaded from the backend) -->
+        <div id="questions-container">
+          <div class="page-message"><div class="loader"></div>Loading questions...</div>
+        </div>
+
+        <p class="form-message" id="quiz-message" role="alert"></p>
+
+        <div class="quiz-buttons">
+          <button type="button" class="btn btn-light" id="back-btn">Back</button>
+          <button type="button" class="btn" id="next-btn" disabled>Next</button>
+        </div>
+
+        <!-- list of all steps, click one to jump back -->
+        <ol class="step-dots" id="step-dots"></ol>
+      </div>
+    </section>
+
+    <!-- RIGHT: picture -->
+    <aside class="quiz-visual">
+      <img id="quiz-car" alt="">
+      <div class="quiz-visual-text">
+        <h2 id="visual-title">Let's find your car</h2>
+        <p>Your answers stay on this device. We use them only to rank cars for you.</p>
+      </div>
+    </aside>
+
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/mock-cars.js"></script>
+  <script src="js/mock-questions.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>

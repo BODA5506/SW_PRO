@@ -1,0 +1,495 @@
+/* ---------- RESULTS PAGE ---------- */
+.results-page {
+  background-color: var(--bg);
+  padding-bottom: 90px;
+}
+
+/* dark blue band at the top with a light pattern */
+.results-hero {
+  background-color: var(--navy-2);
+  background-image:
+    radial-gradient(rgba(205, 179, 255, 0.09) 1.5px, transparent 1.5px),
+    radial-gradient(ellipse at 80% 20%, rgba(155, 107, 255, 0.35), transparent 55%),
+    linear-gradient(135deg, #1a0f2e 0%, #2d1657 55%, #120c1d 100%);
+  background-size: 22px 22px, cover, cover;
+  border-bottom: 1px solid var(--line);
+  padding: 56px 0 120px 0;
+  color: #cfc4e6;
+}
+
+.results-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.results-hero .eyebrow {
+  color: var(--primary-light);
+}
+
+.results-hero h1 {
+  color: var(--white);
+  font-size: 40px;
+  max-width: 680px;
+  margin-bottom: 8px;
+}
+
+.results-head-buttons {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-glass {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn-glass:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* tags that repeat the answers */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.results-hero .chip {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ece6fa;
+}
+
+/* the cards overlap the blue band */
+.results-body {
+  margin-top: -80px;
+}
+
+.results-status {
+  background-color: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- THE 3 CARDS ---------- */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.result-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+  border: 1px solid var(--line);
+}
+
+.result-card.best {
+  border-color: rgba(176, 139, 255, 0.7);
+  box-shadow: var(--shadow), 0 0 40px rgba(123, 63, 228, 0.25);
+}
+
+.result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.rank {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.result-card.best .rank {
+  color: var(--primary);
+}
+
+.result-media {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.result-image {
+  display: block;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: linear-gradient(180deg, #1f1a2a, #131019);
+  aspect-ratio: 16 / 10;
+}
+
+.result-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.result-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.result-title h2 {
+  font-size: 22px;
+}
+
+.result-meta {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* the match % circle */
+.score-ring {
+  --value: 80;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) calc(var(--value) * 1%), var(--line) 0);
+  display: grid;
+  place-items: center;
+}
+
+.score-ring span {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background-color: var(--surface);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.result-price {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.result-desc {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0 14px 0;
+}
+
+/* which showrooms have it */
+.result-where {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  margin-top: 2px;
+}
+
+/* "how we scored it" (explainable recommendation) */
+.breakdown {
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.breakdown summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.breakdown-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 38px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.breakdown-row span {
+  color: var(--muted);
+}
+
+.breakdown-track {
+  height: 6px;
+  border-radius: 6px;
+  background-color: var(--line);
+  overflow: hidden;
+}
+
+.breakdown-fill {
+  height: 100%;
+  background: var(--metal);
+}
+
+.breakdown-row b {
+  text-align: right;
+  color: var(--ink);
+}
+
+/* "why this car" list with ticks */
+.why h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.why ul {
+  list-style: none;
+  margin-bottom: 20px;
+}
+
+.why li {
+  position: relative;
+  padding-left: 24px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.why li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--green);
+  border-bottom: 2px solid var(--green);
+  transform: rotate(-45deg);
+}
+
+/* buttons stay at the bottom of each card */
+.result-buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.result-buttons .btn {
+  width: 100%;
+}
+
+/* ---------- MORE CARS ---------- */
+.more {
+  margin-top: 60px;
+}
+
+.more h2 {
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+.results-body .demo-note {
+  margin-top: 30px;
+}
+
+.save-banner {
+  margin-top: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 28px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.save-banner strong {
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.save-banner p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- SMALLER SCREENS ---------- */
+@media (max-width: 1000px) {
+  .results-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .results-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .results-hero h1 {
+    font-size: 30px;
+  }
+
+  .save-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+
+/* ---------- LOGIN POP-UP ---------- */
+.login-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at center, rgba(40, 20, 70, 0.55), rgba(5, 4, 8, 0.85));
+  backdrop-filter: blur(6px);
+  animation: gateIn 0.3s ease;
+}
+
+@keyframes gateIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+body.gate-open {
+  overflow: hidden;
+}
+
+.gate-card {
+  width: min(460px, 100%);
+  padding: 40px 36px 30px 36px;
+  text-align: center;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(155, 107, 255, 0.22), transparent 60%),
+    var(--surface);
+  border: 1px solid rgba(205, 179, 255, 0.28);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(123, 63, 228, 0.25);
+  animation: gateCard 0.35s ease;
+}
+
+@keyframes gateCard {
+  from { transform: translateY(14px) scale(0.98); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+.gate-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  background: var(--metal);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--glow);
+}
+
+.gate-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.gate-card h2 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.gate-card > p {
+  color: var(--text);
+  font-size: 15px;
+  margin-bottom: 26px;
+}
+
+/* the big metallic royal purple button */
+.gate-login {
+  padding: 18px 26px;
+  font-size: 16px;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 36px rgba(123, 63, 228, 0.45);
+}
+
+.gate-alt {
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.gate-alt a {
+  color: var(--primary-light);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gate-alt a:hover {
+  color: var(--white);
+}
+
+.gate-back {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.gate-back:hover {
+  color: var(--ink);
+}
+
+/* blurred cards behind the pop-up */
+.result-card.teaser {
+  min-height: 420px;
+  filter: blur(3px);
+  opacity: 0.7;
+}
+
+.teaser-image {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm);
+  margin: 30px 0 20px 0;
+  background: linear-gradient(120deg, #241d33, #3a2a5c, #241d33);
+}
+
+.teaser-line {
+  height: 14px;
+  width: 60%;
+  border-radius: 7px;
+  margin-bottom: 12px;
+  background-color: var(--surface-3);
+}
+
+.teaser-line.wide { width: 85%; height: 20px; }
+.teaser-line.short { width: 35%; }
+
+@media (max-width: 480px) {
+  .gate-card {
+    padding: 32px 22px 24px 22px;
+  }
+
+  .gate-card h2 {
+    font-size: 25px;
+  }
+}

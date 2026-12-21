@@ -1,0 +1,25 @@
+﻿# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated files
+generated/
+prisma/generated/
+coverage/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local archive (Frontend folder is already included)
+Front_end.zip
+
+# Nested Git backup
+Backend/.git-backup/

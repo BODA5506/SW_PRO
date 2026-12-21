@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - CarMatch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body data-page="dashboard">
+
+  <header id="site-header"></header>
+
+  <main class="dash-page">
+
+    <!-- shown when nobody is logged in -->
+    <div class="dash-locked" id="locked" hidden>
+      <div class="page-message">
+        <h2>Log in to see your dashboard</h2>
+        <p>Your saved cars, quiz history and listings are all here.</p>
+        <a href="login.html?next=dashboard.html" class="btn">Log in</a>
+        <a href="register.html" class="btn btn-light">Create account</a>
+      </div>
+    </div>
+
+    <div class="dash" id="dash" hidden>
+
+      <!-- LEFT MENU -->
+      <aside class="dash-side">
+        <div class="dash-user">
+          <span class="avatar" id="side-avatar"></span>
+          <div>
+            <strong id="side-name"></strong>
+            <span id="side-role"></span>
+          </div>
+        </div>
+
+        <nav class="dash-menu" id="dash-menu">
+          <a href="#overview" data-section="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Overview
+          </a>
+          <a href="#listings" data-section="listings" class="seller-only">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 13l2-5a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 8l2 5v4H3z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>
+            Showroom inventory
+          </a>
+          <a href="#saved" data-section="saved">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2.3 4.5 6 4.5c2.1 0 3.4 1.1 4 2.2.6-1.1 1.9-2.2 4-2.2 3.7 0 5.6 4 4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+            Saved cars
+          </a>
+          <a href="#history" data-section="history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Quiz history
+          </a>
+          <a href="#profile" data-section="profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            Profile
+          </a>
+        </nav>
+
+        <a href="quiz.html" class="btn btn-block btn-sm">Take the quiz</a>
+      </aside>
+
+      <!-- RIGHT: the sections -->
+      <div class="dash-main">
+
+        <!-- ===== OVERVIEW ===== -->
+        <section class="dash-section" id="section-overview">
+          <div class="dash-title">
+            <div>
+              <h1 id="welcome">Welcome back</h1>
+              <p id="welcome-sub">Here is what is happening with your account.</p>
+            </div>
+            <button type="button" class="btn seller-only" data-add-car>+ Add a car</button>
+          </div>
+
+          <div class="stat-grid" id="stat-grid"></div>
+
+          <div class="dash-two">
+            <div class="panel">
+              <div class="panel-head">
+                <h2 id="recent-title">Your latest matches</h2>
+                <a href="#" id="recent-link">See all</a>
+              </div>
+              <div id="recent-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Quick actions</h2>
+              </div>
+              <div class="quick-actions">
+                <a href="quiz.html">Retake the quiz<span>Get new matches</span></a>
+                <a href="cars.html">Browse cars<span>Filter all cars</span></a>
+                <a href="dealers.html">Dealers map<span>Find a dealer near you</span></a>
+                <a href="#saved">Saved cars<span>Cars you liked</span></a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== INVENTORY (showroom owners) ===== -->
+        <section class="dash-section" id="section-listings">
+          <div class="dash-title">
+            <div>
+              <h1>Showroom inventory</h1>
+              <p>Add, edit and manage the cars you sell.</p>
+            </div>
+            <button type="button" class="btn" data-add-car>+ Add a car</button>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" class="input" id="listing-search" placeholder="Search your cars...">
+            <div class="filter-tabs" id="status-tabs">
+              <button type="button" class="active" data-status="all">All</button>
+              <button type="button" data-status="active">Active</button>
+              <button type="button" data-status="draft">Draft</button>
+              <button type="button" data-status="sold">Sold</button>
+            </div>
+          </div>
+
+          <div class="inventory-grid" id="inventory"></div>
+          <div class="page-message" id="inventory-empty" hidden>
+            <h2>No cars yet</h2>
+            <p>Add your first car. Active cars show up on Browse cars and in quiz results.</p>
+            <button type="button" class="btn" data-add-car>+ Add a car</button>
+          </div>
+        </section>
+
+        <!-- ===== SAVED ===== -->
+        <section class="dash-section" id="section-saved">
+          <div class="dash-title">
+            <div>
+              <h1>Saved cars</h1>
+              <p>Cars you saved with the heart button.</p>
+            </div>
+          </div>
+          <div class="car-grid" id="saved-grid"></div>
+          <div class="page-message" id="saved-empty" hidden>
+            <h2>No saved cars</h2>
+            <p>Tap the heart on any car to save it here.</p>
+            <a href="cars.html" class="btn">Browse cars</a>
+          </div>
+        </section>
+
+        <!-- ===== HISTORY ===== -->
+        <section class="dash-section" id="section-history">
+          <div class="dash-title">
+            <div>
+              <h1>Quiz history</h1>
+              <p>Your last 10 quizzes on this device.</p>
+            </div>
+            <a href="quiz.html" class="btn">New quiz</a>
+          </div>
+          <div class="panel table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Date</th><th>Budget</th><th>Main use</th><th>Best match</th><th></th></tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+            <p class="page-message" id="history-empty" hidden>No quizzes yet.</p>
+          </div>
+        </section>
+
+        <!-- ===== PROFILE ===== -->
+        <section class="dash-section" id="section-profile">
+          <div class="dash-title">
+            <div>
+              <h1>Profile</h1>
+              <p>Your account details.</p>
+            </div>
+          </div>
+          <div class="panel profile-panel">
+            <form id="profile-form">
+              <div class="field">
+                <label for="p-name">Full name</label>
+                <input type="text" id="p-name">
+              </div>
+              <div class="field">
+                <label for="p-email">Email</label>
+                <input type="email" id="p-email" disabled>
+              </div>
+              <div class="field">
+                <label for="p-role">Account type</label>
+                <select id="p-role" disabled>
+                  <option value="customer">Customer</option>
+                  <option value="showroom_owner">Showroom owner</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <p class="form-message" id="profile-message"></p>
+              <div class="profile-buttons">
+                <button type="submit" class="btn">Save changes</button>
+                <button type="button" class="btn btn-light" id="logout-btn">Log out</button>
+              </div>
+            </form>
+
+            <div class="danger-zone">
+              <h3>Clear my data</h3>
+              <p>Removes your saved cars, quiz history and listings from this browser.</p>
+              <button type="button" class="btn btn-danger btn-sm" id="clear-btn">Clear data</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== ADD / EDIT CAR FORM (popup) ===== -->
+  <dialog class="modal" id="car-modal">
+    <form id="car-form" method="dialog">
+      <div class="modal-head">
+        <h2 id="modal-title">Add a car</h2>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-row">
+          <div class="field"><label for="c-brand">Brand *</label><input type="text" id="c-brand" list="brand-list" autocomplete="off" required><datalist id="brand-list"></datalist></div>
+          <div class="field"><label for="c-model">Model *</label><input type="text" id="c-model" list="model-list" autocomplete="off" required><datalist id="model-list"></datalist></div>
+        </div>
+        <p class="catalog-hint" id="catalog-hint">Pick a brand and model from the list to fill in the details from our car database.</p>
+        <div class="field-row">
+          <div class="field"><label for="c-year">Year *</label><input type="number" id="c-year" min="1990" max="2027" required></div>
+          <div class="field"><label for="c-price">Price (EGP) *</label><input type="number" id="c-price" min="10000" step="1000" required></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="c-condition">Condition</label>
+            <select id="c-condition"><option value="used">Used</option><option value="new">New</option></select>
+          </div>
+          <div class="field">
+            <label for="c-body">Body type</label>
+            <select id="c-body">
+              <option value="sedan">Sedan</option><option value="hatchback">Hatchback</option>
+              <option value="suv">SUV</option><option value="pickup">Pickup</option><option value="van">Van / MPV</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="c-fuel">Fuel</label>
+            <select id="c-fuel">
+              <option value="petrol">Petrol</option><option value="diesel">Diesel</option>
+              <option value="hybrid">Hybrid</option><option value="electric">Electric</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-transmission">Gearbox</label>
+            <select id="c-transmission"><option value="automatic">Automatic</option><option value="manual">Manual</option></select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="c-seats">Seats</label><input type="number" id="c-seats" min="2" max="9" value="5"></div>
+          <div class="field"><label for="c-mileage">Mileage (km)</label><input type="number" id="c-mileage" min="0" step="500" value="0"></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="c-city">City</label>
+            <select id="c-city">
+              <option>Cairo</option><option>Giza</option><option>Alexandria</option><option>Mansoura</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-color">Colour</label>
+            <input type="color" id="c-color" value="#2f5bea" class="color-input">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="c-engine">Engine</label><input type="text" id="c-engine" placeholder="e.g. 1.6L 4-cylinder"></div>
+          <div class="field">
+            <label for="c-status">Status</label>
+            <select id="c-status"><option value="active">Active (visible)</option><option value="draft">Draft (hidden)</option><option value="sold">Sold</option></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Best for</span>
+          <div class="check-row" id="c-usage">
+            <label><input type="checkbox" value="city"> City</label>
+            <label><input type="checkbox" value="highway"> Highway</label>
+            <label><input type="checkbox" value="offroad"> Off-road</label>
+            <label><input type="checkbox" value="work"> Work</label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">Strengths</span>
+          <div class="check-row" id="c-strengths">
+            <label><input type="checkbox" value="fuel_economy"> Fuel economy</label>
+            <label><input type="checkbox" value="comfort"> Comfort</label>
+            <label><input type="checkbox" value="performance"> Performance</label>
+            <label><input type="checkbox" value="safety"> Safety</label>
+            <label><input type="checkbox" value="low_maintenance"> Low maintenance</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="c-description">Description</label>
+          <textarea id="c-description" maxlength="400" placeholder="Condition, extras, service history..."></textarea>
+        </div>
+        <p class="form-message" id="car-message"></p>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-light" id="modal-cancel">Cancel</button>
+        <button type="submit" class="btn" id="car-submit">Save car</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/mock-cars.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

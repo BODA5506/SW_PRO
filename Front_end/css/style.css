@@ -1,0 +1,809 @@
+/* =========================================================
+   CarMatch - shared styles (used by every page)
+   Page-specific styles live in their own css file.
+   ========================================================= */
+
+/* ---------- COLORS AND SIZES (change them here) ----------
+   Dark, luxurious theme with a metallic royal purple accent.
+   ----------------------------------------------------------- */
+:root {
+  color-scheme: dark;   /* dark scrollbars, dropdowns and date pickers */
+
+  /* royal purple */
+  --primary: #9b6bff;          /* text links, icons, rings */
+  --primary-dark: #6a36d1;
+  --primary-light: #cdb3ff;    /* small labels on dark */
+  --primary-soft: rgba(155, 107, 255, 0.14);
+  /* the metallic look: light moving across purple, like brushed metal */
+  --metal: linear-gradient(135deg, #3b1873 0%, #6a36d1 28%, #b08bff 50%, #6a36d1 72%, #3b1873 100%);
+  --metal-text: linear-gradient(100deg, #b48cff 0%, #f1e8ff 45%, #9b6bff 70%, #e2d2ff 100%);
+  --glow: 0 10px 30px rgba(123, 63, 228, 0.35);
+
+  /* near-black surfaces (a little purple in the black) */
+  --page: #0b0a10;
+  --surface: #15121c;
+  --surface-2: #1c1826;
+  --surface-3: #262033;
+  --bg: #110f17;
+  --navy: #08070c;
+  --navy-2: #130f1d;
+
+  /* text */
+  --ink: #f5f1fc;              /* headings */
+  --text: #c8c1d6;
+  --muted: #8f87a3;
+  --line: rgba(255, 255, 255, 0.09);
+  --white: #ffffff;
+
+  --green: #5fd98f;
+  --green-soft: rgba(95, 217, 143, 0.12);
+  --red: #f47c7c;
+  --red-soft: rgba(244, 124, 124, 0.12);
+  --amber: #f2c063;
+  --amber-soft: rgba(242, 192, 99, 0.12);
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- RESET ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  background-color: var(--page);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+h1, h2, h3, h4 {
+  color: var(--ink);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+/* big titles use an elegant serif */
+h1, h2,
+.logo-text {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* metallic purple text, e.g. <span class="metal-text"> */
+.metal-text,
+.logo-text span {
+  background: var(--metal-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+::selection {
+  background-color: rgba(155, 107, 255, 0.4);
+  color: #fff;
+}
+
+button {
+  font-family: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---------- NAVBAR ---------- */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: rgba(11, 10, 16, 0.82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.navbar-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.5px;
+}
+
+
+
+/* small square icon before the name */
+.logo-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--metal);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--glow);
+  display: grid;
+  place-items: center;
+}
+
+.logo-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-left: auto;
+}
+
+.nav-links a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--primary);
+}
+
+/* login / user area on the right (filled by common.js) */
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* hamburger button (only on phones) */
+.nav-toggle {
+  display: none;
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: 42px;
+  height: 42px;
+  cursor: pointer;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  margin: 4px auto;
+  background-color: var(--surface-3);
+}
+
+/* ---------- BUTTONS ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(205, 179, 255, 0.35);
+  background: var(--metal);
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+  color: var(--white);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: background-position 0.5s, box-shadow 0.2s, color 0.15s, border-color 0.15s, transform 0.15s;
+  white-space: nowrap;
+}
+
+/* the shine moves across the button */
+.btn:hover {
+  background-position: 100% 50%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), var(--glow);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--primary-light);
+  border-color: rgba(155, 107, 255, 0.55);
+  box-shadow: none;
+}
+
+.btn-outline:hover {
+  background: var(--primary-soft);
+  color: var(--white);
+  border-color: var(--primary);
+  box-shadow: none;
+}
+
+.btn-light {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.btn-light:hover {
+  background: var(--surface-3);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+}
+
+.btn-dark {
+  background: var(--surface-3);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+.btn-dark:hover {
+  background: #312a40;
+  border-color: rgba(155, 107, 255, 0.5);
+  box-shadow: none;
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--red);
+  border-color: rgba(244, 124, 124, 0.4);
+  box-shadow: none;
+}
+
+.btn-danger:hover {
+  background: var(--red-soft);
+  box-shadow: none;
+  border-color: var(--red);
+}
+
+.btn-sm {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* round heart button used to save a car */
+.save-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--muted);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.save-btn:hover {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.save-btn.saved {
+  color: var(--red);
+  border-color: rgba(244, 124, 124, 0.4);
+  background-color: var(--red-soft);
+}
+
+.save-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- FORMS ---------- */
+.field {
+  margin-bottom: 16px;
+}
+
+.field label,
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.input,
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="password"],
+.field input[type="number"],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.input:focus,
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(155, 107, 255, 0.2);
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* message box under a form (error / success / info) */
+.form-message {
+  padding: 11px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+
+.form-message:empty {
+  display: none;
+}
+
+.form-message.error {
+  color: var(--red);
+  background-color: var(--red-soft);
+}
+
+.form-message.success {
+  color: var(--green);
+  background-color: var(--green-soft);
+}
+
+.form-message.info {
+  color: var(--primary-dark);
+  background-color: var(--primary-soft);
+}
+
+/* ---------- SMALL LABELS ---------- */
+.eyebrow {
+  display: inline-block;
+  color: var(--primary-light);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background-color: rgba(155, 107, 255, 0.12);
+  color: var(--primary-light);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background-color: var(--primary-soft);
+  color: var(--primary);
+}
+
+.badge.green { background-color: var(--green-soft); color: var(--green); }
+.badge.red   { background-color: var(--red-soft);   color: var(--red); }
+.badge.amber { background-color: var(--amber-soft); color: var(--amber); }
+.badge.grey  { background-color: rgba(255, 255, 255, 0.08); color: var(--text); }
+
+/* ---------- SECTIONS ---------- */
+.section {
+  padding: 90px 0;
+}
+
+.section-alt {
+  background-color: var(--bg);
+}
+
+.section-head {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 50px auto;
+}
+
+.section-head h2 {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.section-head p {
+  color: var(--muted);
+}
+
+/* ---------- CAR CARD (browse, home, saved, similar) ---------- */
+.car-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.car-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.car-card:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-3px);
+}
+
+.car-card-image {
+  display: block;
+  background: linear-gradient(180deg, #1f1a2a, #131019);
+  aspect-ratio: 16 / 10;
+}
+
+.car-card-media {
+  position: relative;
+}
+
+.car-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.car-card .save-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.car-card .card-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+}
+
+.car-card-body {
+  padding: 18px 20px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.car-card-body h3 {
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+
+.car-card-meta {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.car-card-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.car-card-specs span {
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+.car-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  gap: 10px;
+}
+
+.car-card-price {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* ---------- STATUS / EMPTY MESSAGES ---------- */
+.page-message {
+  text-align: center;
+  padding: 70px 20px;
+  color: var(--muted);
+}
+
+.page-message h2 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.page-message p {
+  margin-bottom: 22px;
+}
+
+.loader {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 16px auto;
+  border: 3px solid var(--line);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* yellow note shown when sample data is used */
+.demo-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--amber-soft);
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* breadcrumb: Home / Cars / Toyota */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.breadcrumb a:hover {
+  color: var(--primary);
+}
+
+/* ---------- TOAST (small popup message) ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translate(-50%, 20px);
+  background-color: var(--surface-3);
+  color: var(--white);
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 500;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- FOOTER ---------- */
+.footer {
+  background-color: var(--navy);
+  color: var(--muted);
+  padding: 60px 0 30px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.footer .logo {
+  color: var(--white);
+  margin-bottom: 14px;
+}
+
+.footer h4 {
+  color: var(--white);
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+.footer ul {
+  list-style: none;
+}
+
+.footer li {
+  margin-bottom: 8px;
+}
+
+.footer a:hover {
+  color: var(--white);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 22px;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- PHONE SCREENS ---------- */
+@media (max-width: 900px) {
+  .nav-toggle {
+    display: block;
+  }
+
+  .navbar-inner {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .nav-links,
+  .nav-user {
+    display: none;
+    width: 100%;
+  }
+
+  .navbar.open .nav-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 0 10px 0;
+  }
+
+  .navbar.open .nav-user {
+    display: flex;
+    padding-bottom: 10px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .section {
+    padding: 60px 0;
+  }
+
+  .section-head h2 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 560px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* small photo credit on top of a picture */
+.photo-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: rgba(15, 23, 42, 0.55);
+  color: #fff;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+
+.photo-credit:hover {
+  opacity: 1;
+  text-decoration: underline;
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your matches - CarMatch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/results.css">
+</head>
+<body data-page="results">
+
+  <header id="site-header"></header>
+
+  <main class="results-page">
+
+    <!-- TOP: title + the answers the person gave -->
+    <section class="results-hero">
+      <div class="container">
+        <div class="results-head" id="results-head">
+          <div>
+            <span class="eyebrow">Your results</span>
+            <h1>We've matched your top 3 recommended cars!</h1>
+            <p>Ranked by how well each car fits your answers.</p>
+          </div>
+          <div class="results-head-buttons">
+            <a href="quiz.html" class="btn btn-light btn-sm">Edit answers</a>
+            <a href="cars.html" class="btn btn-sm btn-glass">Browse all cars</a>
+          </div>
+        </div>
+        <!-- results.js fills this with tags (budget, seats, fuel...) -->
+        <div class="chips" id="answer-chips"></div>
+      </div>
+    </section>
+
+    <div class="container results-body">
+
+      <!-- loading / empty / error messages -->
+      <div class="page-message results-status" id="status">
+        <div class="loader"></div>
+        Finding your cars...
+      </div>
+
+      <!-- the 3 cards -->
+      <section class="results-grid" id="results"></section>
+
+      <!-- the next best cars -->
+      <section class="more" id="more" hidden>
+        <h2>Also worth a look</h2>
+        <div class="car-grid" id="more-grid"></div>
+      </section>
+
+      <p class="demo-note" id="demo-note" hidden>
+        Showing sample cars scored in your browser. When the backend is running, your answers are saved and the cars come from the database.
+      </p>
+
+      <!-- nudge to make an account -->
+    </div>
+  </main>
+
+  <!-- LOGIN POP-UP: results are only shown to logged-in users -->
+  <div class="login-gate" id="login-gate" hidden>
+    <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-text">
+      <div class="gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      </div>
+      <span class="eyebrow">Your matches are ready</span>
+      <h2 id="gate-title">Log in to see your results</h2>
+      <p id="gate-text">We found the cars that fit you best. Log in to reveal them, and we'll keep them on your dashboard so you can come back anytime.</p>
+      <a href="login.html?next=results.html" class="btn btn-block gate-login" id="gate-login">Log in to see my matches</a>
+      <p class="gate-alt">Don't have an account? <a href="register.html?next=results.html">Sign up here</a>. It's free and takes 30 seconds.</p>
+      <a href="quiz.html" class="gate-back">&larr; Back to my answers</a>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/mock-cars.js"></script>
+  <script src="js/mock-dealers.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/results.js"></script>
+</body>
+</html>
