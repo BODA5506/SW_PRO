@@ -4,7 +4,7 @@ const API_URL =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1"
     ? "http://localhost:3000/api"
-    : "https://smartcar-backend-1yu4o7b26-boda5506.vercel.app/api";
+    : "https://smartcar-backend.vercel.app/api";
 
 // API Endpoints
 const ENDPOINTS = {
