@@ -239,43 +239,146 @@ function findCar(id) {
 }
 
 // the backend may use other names for some fields (snake_case etc.)
+
 function normalizeCar(raw) {
   const car = Object.assign({}, raw);
+
+  // ID
   car.id = String(raw.id || raw._id || raw.slug || "");
-  // brand / type / fuel may be plain text or a joined table row { id, name }
-  const nameOf = value => (value && typeof value === "object") ? (value.name || value.title || "") : (value || "");
-  car.brand = nameOf(raw.brand) || nameOf(raw.make) || nameOf(raw.car_brand) || "";
+
+  // Helper: extract a readable value
+  const nameOf = value =>
+    value && typeof value === "object"
+      ? (value.name || value.title || "")
+      : (value ?? "");
+
+  // Brand and model
+  car.brand = nameOf(raw.brand) || nameOf(raw.company) ||
+              nameOf(raw.make) || nameOf(raw.car_brand) || "";
+
   car.model = nameOf(raw.model) || nameOf(raw.car_model) || "";
-  car.name = raw.name || (car.brand + " " + car.model).trim();
-  car.year = Number(raw.year) || "";
-  car.price = Number(raw.price) || 0;
-  car.seats = Number(raw.seats) || 5;
-  car.condition = raw.condition || "used";
-  car.fuel = slug(nameOf(raw.fuel) || nameOf(raw.fuel_type) || nameOf(raw.fuelType) || "petrol");
-  car.transmission = slug(nameOf(raw.transmission) || nameOf(raw.gearbox) || "automatic");
-  const bodyName = nameOf(raw.body) || nameOf(raw.body_type) || nameOf(raw.car_type) || nameOf(raw.carType) || nameOf(raw.type) || "sedan";
+
+  // Use the imported listing title when available
+  car.name = raw.name || raw.title ||
+             [car.brand, car.model].filter(Boolean).join(" ") ||
+             "Car listing";
+
+  // Year
+  car.year = Number(raw.year) || "—";
+
+  // Price: supports numbers and strings such as "EGP 1,250,000"
+  const priceText = String(raw.price ?? "").replace(/,/g, "");
+  const priceMatch = priceText.match(/\d+(?:\.\d+)?/);
+  car.price = priceMatch ? Number(priceMatch[0]) : 0;
+
+  // Mileage: supports values such as "120,000 km"
+  const mileageText = String(raw.mileage ?? raw.mileage_km ?? "")
+    .replace(/,/g, "");
+  const mileageMatch = mileageText.match(/\d+(?:\.\d+)?/);
+  car.mileage = mileageMatch ? Number(mileageMatch[0]) : 0;
+
+  // Do not invent specifications that are missing from the database
+  car.seats = raw.seats ?? "—";
+  car.condition = raw.condition || "unknown";
+
+  car.fuel = slug(
+    nameOf(raw.fuel) ||
+    nameOf(raw.fuel_type) ||
+    nameOf(raw.fuelType) ||
+    "unknown"
+  );
+
+  car.transmission = slug(
+    nameOf(raw.transmission) ||
+    nameOf(raw.gearbox) ||
+    "unknown"
+  );
+
+  const bodyName =
+    nameOf(raw.body) ||
+    nameOf(raw.body_type) ||
+    nameOf(raw.car_type) ||
+    nameOf(raw.carType) ||
+    nameOf(raw.type) ||
+    "unknown";
+
   car.body = slug(bodyName);
-  if (!LABELS.body[car.body]) LABELS.body[car.body] = bodyName;   // show the database's own name
+
+  if (!LABELS.body[car.body]) {
+    LABELS.body[car.body] = bodyName;
+  }
+
+  // Other specifications
   car.engine = raw.engine || raw.engine_size || "";
   car.consumption = raw.consumption || raw.fuel_consumption || "";
-  car.description = raw.description || "";
-  car.mileage = Number(raw.mileage || 0);
+  car.description = raw.description || raw.features || "";
   car.horsepower = raw.horsepower || raw.hp || "";
   car.usage = raw.usage || [];
   car.strengths = raw.strengths || [];
-  car.reasons = raw.reasons || [];
-  car.color = raw.color || "#2f5bea";
-  // picture from the database (image_url) - any of these names work
-  car.image = raw.image_url || raw.imageUrl || raw.image || raw.photo_url || raw.photo ||
-              (Array.isArray(raw.images) && raw.images.length ? (raw.images[0].url || raw.images[0]) : null);
-  car.breakdown = raw.breakdown || raw.score_breakdown || null;
-  car.showrooms = raw.showrooms || raw.showroom_cars || null;
-  // a score between 0 and 1 becomes a percent
-  if (typeof raw.score === "number" && raw.score > 0 && raw.score <= 1) {
-    car.score = Math.round(raw.score * 100);
+
+  // Recommendation score comes nested from the backend
+  const recommendation = raw.recommendation || {};
+
+  let score = recommendation.score ?? raw.score ?? 0;
+
+  if (typeof score === "number" && score > 0 && score <= 1) {
+    score = score * 100;
   }
+
+  car.score = Math.round(Number(score) || 0);
+
+  // Recommendation reasons
+  const reasons = recommendation.reasons || raw.reasons || [];
+
+  car.reasons = reasons.map(reason => {
+    if (typeof reason === "string") return reason;
+
+    const category = reason.category || "Preference";
+    const percentage = reason.match_percentage;
+
+    return percentage != null
+      ? `${category}: ${percentage}% match`
+      : category;
+  });
+
+  // Breakdown expected by the results page
+  car.breakdown = reasons
+    .filter(reason => typeof reason === "object")
+    .map(reason => ({
+      category: reason.category || "Preference",
+      weight: reason.weight ?? 1,
+      match: reason.match_percentage ?? 0
+    }));
+
+  // Images
+  car.image =
+    raw.image_url ||
+    raw.imageUrl ||
+    raw.image ||
+    raw.photo_url ||
+    raw.photo ||
+    (Array.isArray(raw.images) && raw.images.length
+      ? (raw.images[0].url || raw.images[0])
+      : null);
+
+  // Showroom data: backend returns a single showroom object
+  if (raw.showroom) {
+    car.showrooms = [raw.showroom];
+  } else if (Array.isArray(raw.showrooms)) {
+    car.showrooms = raw.showrooms;
+  } else {
+    car.showrooms = [];
+  }
+
+  // Color
+  car.color =
+    typeof raw.color === "string" && /^#[0-9a-f]{3,8}$/i.test(raw.color)
+      ? raw.color
+      : "#2f5bea";
+
   return car;
 }
+
 
 
 // ---------- SAVED (FAVOURITE) CARS ----------
