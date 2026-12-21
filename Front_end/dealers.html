@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dealers - CarMatch</title>
+  <title>Showrooms - CarMatch</title>
 
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Leaflet (the map library) css -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -13,54 +13,64 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dealers.css">
 </head>
-<body>
+<body data-page="dealers">
 
-  <header class="navbar">
-    <a href="index.html" class="logo">Car<span>Match</span></a>
-    <nav class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="index.html#how">How it works</a>
-      <a href="index.html#browse">Browse cars</a>
-      <a href="index.html#about">About</a>
-      <a href="login.html" class="login-btn">Login</a>
-    </nav>
-  </header>
+  <header id="site-header"></header>
 
   <main class="dealers-page">
-    <a href="results.html" class="back-link">Back to results</a>
+    <div class="container">
 
-    <h1 id="dealers-title">Dealers</h1>
-    <p class="dealers-sub" id="dealers-sub"></p>
+      <nav class="breadcrumb">
+        <a href="index.html">Home</a> / <span>Showrooms</span>
+      </nav>
 
-    <div class="dealers-filter">
-      <label for="city-select">City</label>
-      <select id="city-select">
-        <option value="all">All cities</option>
-        <option value="Cairo">Cairo</option>
-        <option value="Giza">Giza</option>
-        <option value="Alexandria">Alexandria</option>
-        <option value="Mansoura">Mansoura</option>
-      </select>
-    </div>
+      <div class="dealers-head">
+        <div>
+          <span class="eyebrow">Showrooms map</span>
+          <h1 id="dealers-title">Showrooms</h1>
+          <p class="dealers-sub" id="dealers-sub"></p>
+        </div>
 
-    <!-- map on the left, list on the right -->
-    <div class="dealers-layout">
-      <div id="map"></div>
-      <div class="dealer-list" id="dealer-list"></div>
+        <div class="dealers-filter">
+          <label for="city-select">City</label>
+          <select id="city-select" class="input">
+            <option value="all">All cities</option>
+            <option value="Cairo">Cairo</option>
+            <option value="Giza">Giza</option>
+            <option value="Alexandria">Alexandria</option>
+            <option value="Mansoura">Mansoura</option>
+          </select>
+          <button type="button" class="btn btn-outline" id="near-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+            Near me
+          </button>
+        </div>
+      </div>
+
+      <!-- the car we are looking for (if any) -->
+      <div class="chosen-car" id="chosen-car" hidden></div>
+
+      <p class="map-note">
+        Real showroom locations from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.
+        Showrooms are matched to cars by brand, so please call before you go to check that the car is in stock.
+      </p>
+
+      <!-- map on the left, list on the right -->
+      <div class="dealers-layout">
+        <div id="map"></div>
+        <div class="dealer-list" id="dealer-list"></div>
+      </div>
     </div>
   </main>
 
-  <footer class="footer">
-    <p class="logo">Car<span>Match</span></p>
-    <p>A university project built by [OUR TEAM NAMES].</p>
-    <p class="copyright">2026 CarMatch. All rights reserved.</p>
-  </footer>
+  <footer id="site-footer"></footer>
 
   <!-- order matters: data first, then Leaflet, then our code -->
+  <script src="js/api.js"></script>
   <script src="js/mock-cars.js"></script>
   <script src="js/mock-dealers.js"></script>
+  <script src="js/common.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/dealers.js"></script>
-
 </body>
 </html>
