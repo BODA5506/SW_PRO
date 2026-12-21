@@ -1,13 +1,32 @@
-# Environment variables
+﻿# Dependencies
+node_modules/
+
+# Environment variables and secrets
 .env
-database/.env
+.env.*
+!.env.example
+
+# Generated files
+generated/
+prisma/generated/
+coverage/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local archive (Frontend folder is already included)
+Front_end.zip
+
+# Nested Git backup
+Backend/.git-backup/
 
 # Python
 __pycache__/
 *.pyc
-
-# Node.js
-node_modules/
 
 # VS Code
 .vscode/
