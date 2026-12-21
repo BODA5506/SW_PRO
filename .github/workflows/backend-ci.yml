@@ -37,7 +37,7 @@ jobs:
 
       - name: Create test environment files
         env:
-          DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
             echo "TEST_DATABASE_URL secret is missing."
