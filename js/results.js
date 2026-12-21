@@ -60,7 +60,9 @@ function buildBreakdown(car) {
   details.appendChild(make("summary", "", "How we scored it"));
   car.breakdown.forEach(item => {
     const row = make("div", "breakdown-row");
-    row.appendChild(make("span", "", item.category + " (" + Math.round(item.weight * 100) + "%)"));
+    // the weight is shown only when the backend sends one
+    const weightText = (item.weight != null) ? " (" + Math.round(item.weight * 100) + "%)" : "";
+    row.appendChild(make("span", "", item.category + weightText));
     const track = make("div", "breakdown-track");
     const fill = make("div", "breakdown-fill");
     fill.style.width = Math.round(item.match * 100) + "%";

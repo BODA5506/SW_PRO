@@ -341,13 +341,25 @@ function normalizeCar(raw) {
       : category;
   });
 
-  // Breakdown expected by the results page
-  car.breakdown = reasons
-    .filter(reason => typeof reason === "object")
+  // Breakdown expected by the results page: weight and match are 0 to 1.
+  // The backend may send them as 0-1 (0.8) or as percents (80).
+  const toFraction = value => {
+    const n = Number(value);
+    if (value == null || isNaN(n)) return null;
+    return n > 1 ? n / 100 : n;
+  };
+
+  // a ready "breakdown" list (API_CONTRACT.md) wins over building one from the reasons
+  const breakdownSource = Array.isArray(raw.breakdown || raw.score_breakdown || recommendation.breakdown)
+    ? (raw.breakdown || raw.score_breakdown || recommendation.breakdown)
+    : reasons;
+
+  car.breakdown = breakdownSource
+    .filter(reason => reason && typeof reason === "object")
     .map(reason => ({
       category: reason.category || "Preference",
-      weight: reason.weight ?? 1,
-      match: reason.match_percentage ?? 0
+      weight: toFraction(reason.weight),
+      match: toFraction(reason.match_percentage ?? reason.match) ?? 0
     }));
 
   // Images

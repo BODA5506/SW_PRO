@@ -2,6 +2,9 @@
 // Backend Base URL
 const API_URL = "http://localhost:3000/api";
 
+// How long to wait before deciding the backend is not responding (ms)
+const API_TIMEOUT = 8000;
+
 // API Endpoints
 const ENDPOINTS = {
   register: "/auth/register",
@@ -38,30 +41,42 @@ async function apiRequest(endpoint, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
+  // stop waiting if the backend hangs, so the page can use the sample data
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), API_TIMEOUT);
+
   let response;
 
   try {
     response = await fetch(`${API_URL}${endpoint}`, {
       ...options,
-      headers
+      headers,
+      signal: controller.signal
     });
   } catch (error) {
     error.offline = true;
     console.error("Backend connection error:", error);
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
 
   let data = {};
+  let isJson = true;
 
   try {
     data = await response.json();
   } catch {
     data = {};
+    isJson = false;
   }
 
   if (!response.ok) {
     const error = new Error(data.message || "API request failed");
     error.status = response.status;
+    // A 404 without a JSON answer means the route does not exist on the
+    // backend yet, so the page falls back to the sample data.
+    error.offline = (response.status === 404 && !isJson);
     throw error;
   }
 
