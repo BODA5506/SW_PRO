@@ -1,163 +1,312 @@
-/* ---------- QUIZ PAGE ---------- */
+/* ---------- QUIZ PAGE (split: questions left, picture right) ---------- */
 .quiz-page {
-  padding: 70px 20px;
-  min-height: 80vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 71px);
 }
 
-.quiz-box {
-  max-width: 720px;
+.quiz-side {
+  display: flex;
+  align-items: center;
+  padding: 50px 60px;
+}
+
+.quiz-inner {
+  width: 100%;
+  max-width: 560px;
   margin: 0 auto;
-  padding: 50px;
-  background-color: var(--dark-grey);
-  border-top: 3px solid var(--orange);
 }
 
-/* ---------- PROGRESS BAR ---------- */
+.quiz-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.source {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.source.live::before,
+.source.sample::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background-color: var(--green);
+}
+
+.source.sample::before {
+  background-color: var(--amber);
+}
+
+/* ---------- PROGRESS ---------- */
 .progress-text {
-  color: var(--orange);
-  text-transform: uppercase;
-  letter-spacing: 3px;
   font-size: 13px;
-  margin-bottom: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 8px;
 }
 
-/* the grey bar behind */
 .progress-bar {
   height: 6px;
-  background-color: #333;
-  margin-bottom: 45px;
+  border-radius: 6px;
+  background-color: var(--line);
+  margin-bottom: 40px;
+  overflow: hidden;
 }
 
-/* the orange bar on top (javascript changes its width) */
 #progress-fill {
   height: 100%;
-  width: 12.5%;
-  background-color: var(--orange);
+  width: 0;
+  border-radius: 6px;
+  background: var(--metal);
   transition: width 0.3s;
 }
 
-/* ---------- QUESTIONS ---------- */
-/* all questions are hidden, only the one with class "active" shows */
+/* ---------- ONE QUESTION ---------- */
 .question {
   display: none;
+  animation: fadeIn 0.25s ease;
 }
 
 .question.active {
   display: block;
 }
 
-.question h2 {
-  font-size: 32px;
-  line-height: 1.3;
-  margin-bottom: 30px;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
 }
 
-/* ---------- ANSWER OPTIONS ---------- */
+.question h2 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.question-hint {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.question-hint:empty {
+  margin-bottom: 16px;
+}
+
+/* ---------- ANSWER BOXES ---------- */
 .options {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 15px;
+  gap: 12px;
 }
 
-/* hide the real radio circle, we style the text box instead */
+/* hide the real radio / checkbox, style the box instead */
 .option input {
-  display: none;
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .option span {
-  display: block;
-  padding: 18px 20px;
-  background-color: var(--black);
-  border: 1px solid #333;
-  border-radius: 6px;
-  color: var(--light-grey);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+/* little circle (or square for multiple choice) */
+.option span::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 2px solid #4a4358;
+  border-radius: 50%;
+}
+
+.option.multi span::before {
+  border-radius: 4px;
 }
 
 .option span:hover {
-  border-color: var(--orange);
+  border-color: var(--primary);
 }
 
-/* when the hidden radio is checked, style the box next to it */
 .option input:checked + span {
-  border-color: var(--orange);
-  background-color: var(--orange);
-  color: var(--black);
-  font-weight: 600;
+  border-color: var(--primary);
+  background-color: var(--primary-soft);
+  box-shadow: inset 0 0 0 1px var(--primary);
 }
 
-/* ---------- SLIDER AND DROPDOWN ---------- */
-.budget-value {
-  font-family: 'Playfair Display', serif;
-  font-size: 40px;
-  color: var(--orange);
-  margin-bottom: 20px;
+.option input:checked + span::before {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  box-shadow: inset 0 0 0 3px var(--surface), 0 0 10px rgba(155, 107, 255, 0.6);
+  box-shadow: inset 0 0 0 3px var(--white);
 }
 
-input[type="range"] {
+.option input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- SLIDER ---------- */
+.range-value {
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 14px;
+}
+
+.question input[type="range"] {
   width: 100%;
-  accent-color: var(--orange);
+  accent-color: var(--primary);
   cursor: pointer;
 }
 
-select {
-  width: 100%;
-  padding: 16px;
-  background-color: var(--black);
-  color: white;
-  border: 1px solid #333;
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 16px;
+.range-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
 }
 
-/* ---------- BACK AND NEXT BUTTONS ---------- */
+.question select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background-color: var(--surface);
+}
+
+/* ---------- BUTTONS ---------- */
 .quiz-buttons {
   display: flex;
   justify-content: space-between;
-  margin-top: 45px;
+  margin-top: 36px;
 }
 
-/* buttons do not copy the page font by default, so we tell them to */
-button.btn {
-  font-family: inherit;
+.quiz-buttons .btn {
+  min-width: 130px;
+}
+
+#quiz-message {
+  margin-top: 20px;
+}
+
+/* small step list */
+.step-dots {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  margin-top: 30px;
+}
+
+.step-dots button {
+  width: 28px;
+  height: 6px;
+  border-radius: 6px;
+  border: none;
+  background-color: var(--line);
   cursor: pointer;
 }
 
-.back-btn {
-  background-color: transparent;
-  color: var(--light-grey);
-  border: 1px solid #444;
+.step-dots button.done {
+  background-color: rgba(155, 107, 255, 0.45);
 }
 
-.back-btn:hover {
-  background-color: transparent;
-  color: var(--orange);
-  border-color: var(--orange);
+.step-dots button.current {
+  background-color: var(--primary);
 }
 
-/* Next button when no answer is picked yet */
-.btn:disabled {
+.step-dots button:disabled {
+  cursor: default;
+}
+
+/* ---------- RIGHT SIDE ---------- */
+.quiz-visual {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 85%, rgba(155, 107, 255, 0.3), transparent 45%),
+    linear-gradient(180deg, #1d1230 0%, #0e0a17 70%, #050408 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 50px;
+  color: var(--text);
+  border-left: 1px solid var(--line);
+}
+
+/* simple mountains behind the car */
+.quiz-visual::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18%;
+  height: 45%;
+  background: linear-gradient(180deg, #e8edf7, #8e9bb8);
+  clip-path: polygon(0 70%, 14% 35%, 24% 52%, 40% 8%, 55% 45%, 66% 25%, 82% 55%, 100% 20%, 100% 100%, 0 100%);
   opacity: 0.35;
-  cursor: not-allowed;
 }
 
-.btn:disabled:hover {
-  background-color: var(--orange);
-  color: var(--black);
+.quiz-visual img {
+  position: relative;
+  width: 100%;
+  margin-bottom: 40px;
+  filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.6));
 }
 
-/* ---------- PHONE SCREENS ---------- */
-@media (max-width: 600px) {
-  .quiz-box {
-    padding: 30px 20px;
+.quiz-visual-text {
+  position: relative;
+}
+
+.quiz-visual h2 {
+  color: var(--white);
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+
+/* ---------- SMALLER SCREENS ---------- */
+@media (max-width: 960px) {
+  .quiz-page {
+    grid-template-columns: 1fr;
+  }
+
+  .quiz-visual {
+    display: none;
+  }
+
+  .quiz-side {
+    padding: 40px 20px 70px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .options {
+    grid-template-columns: 1fr;
   }
 
   .question h2 {
-    font-size: 26px;
-  }
-
-  .options {
-    grid-template-columns: 1fr;
+    font-size: 24px;
   }
 }

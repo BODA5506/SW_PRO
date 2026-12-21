@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse cars - CarMatch</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cars.css">
+</head>
+<body data-page="cars">
+
+  <header id="site-header"></header>
+
+  <main class="browse-page">
+    <div class="container">
+
+      <div class="browse-head">
+        <div>
+          <span class="eyebrow">Browse cars</span>
+          <h1>Cars for sale</h1>
+          <p id="result-count">Loading cars...</p>
+        </div>
+        <div class="browse-sort">
+          <label for="sort">Sort by</label>
+          <select id="sort" class="input">
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="year-desc">Newest first</option>
+            <option value="name">Name A - Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="browse-layout">
+
+        <!-- FILTERS -->
+        <aside class="filters">
+          <form id="filter-form">
+            <div class="filters-top">
+              <h3>Filters</h3>
+              <button type="reset" class="link-btn" id="reset-btn">Clear all</button>
+            </div>
+
+            <div class="field">
+              <label for="f-search">Search</label>
+              <input type="text" id="f-search" name="q" placeholder="e.g. Corolla">
+            </div>
+
+            <div class="field">
+              <label for="f-brand">Brand</label>
+              <select id="f-brand" name="brand">
+                <option value="">Any brand</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="f-body">Type</label>
+              <select id="f-body" name="body">
+                <option value="">Any type</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="f-max">Max price: <span id="max-label">Any</span></label>
+              <input type="range" id="f-max" name="max" min="300000" max="7000000" step="50000" value="7000000">
+            </div>
+
+            <div class="field">
+              <span class="field-label">Fuel</span>
+              <div class="check-list" id="f-fuels"></div>
+            </div>
+
+            <div class="field">
+              <label for="f-gear">Gearbox</label>
+              <select id="f-gear" name="transmission">
+                <option value="">Any</option>
+                <option value="automatic">Automatic</option>
+                <option value="manual">Manual</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="f-condition">Condition</label>
+              <select id="f-condition" name="condition">
+                <option value="">New or used</option>
+                <option value="new">New</option>
+                <option value="used">Used</option>
+              </select>
+            </div>
+          </form>
+
+          <div class="filters-quiz">
+            <strong>Not sure?</strong>
+            <p>Let us pick for you in 2 minutes.</p>
+            <a href="quiz.html" class="btn btn-sm btn-block">Take the quiz</a>
+          </div>
+        </aside>
+
+        <!-- RESULTS -->
+        <section>
+          <p class="demo-note" id="demo-note" hidden>Showing sample cars. The car database is not connected yet.</p>
+          <div class="car-grid" id="car-grid"></div>
+          <div class="page-message" id="empty" hidden>
+            <h2>No cars match</h2>
+            <p>Try removing some filters.</p>
+            <button type="button" class="btn btn-outline" id="empty-reset">Clear filters</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/mock-cars.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/cars.js"></script>
+</body>
+</html>

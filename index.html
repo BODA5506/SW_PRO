@@ -5,105 +5,192 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CarMatch - Find Your Perfect Car</title>
 
-  <!-- fonts from Google -->
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <!-- our own css file -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
 </head>
-<body>
+<body data-page="home">
 
-  <!-- NAVBAR -->
-  <header class="navbar">
-    <a href="index.html" class="logo">Car<span>Match</span></a>
+  <!-- navbar is filled by common.js -->
+  <header id="site-header"></header>
 
-    <nav class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="#how">How it works</a>
-      <a href="#browse">Browse cars</a>
-      <a href="#about">About</a>
-      <a href="login.html" class="login-btn">Login</a>
-    </nav>
-  </header>
+  <main>
 
-  <!-- HERO (the big section at the top) -->
-  <section class="hero">
-    <p class="small-title">The smart car finder</p>
-    <h1>Find the car <span>made for you</span></h1>
-    <p class="hero-text">
-      Answer a few simple questions and we will match you with the best cars
-      for your budget and lifestyle, then show you where to find them.
-    </p>
-    <a href="quiz.html" class="btn">Start the quiz</a>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="section" id="how">
-    <h2>How it works</h2>
-    <div class="line"></div>
-
-    <div class="row">
-      <div class="step">
-        <h3>01</h3>
-        <h4>Answer a few questions</h4>
-        <p>Tell us your budget, how many seats you need and what matters most to you.</p>
+    <!-- HERO -->
+    <section class="hero">
+      <!-- full-width cinematic photo: black BMW M4 Competition (styles in home.css) -->
+      <div class="hero-media">
+        <img id="hero-car" alt="A black BMW M4 Competition driving on the road"
+             src="https://images.unsplash.com/photo-1682242288217-2c188bd79f0a?w=1800&q=85&auto=format&fit=crop">
       </div>
 
-      <div class="step">
-        <h3>02</h3>
-        <h4>Get your top matches</h4>
-        <p>See the 3 cars that fit you best, with a clear reason for each one.</p>
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <span class="eyebrow">The smart car finder</span>
+          <h1>Drive Your <span>Dream Car</span> Home Today</h1>
+          <p>Answer a few simple questions and we will match you with the best cars
+             for your budget and lifestyle, then show you where to find them.</p>
+
+          <!-- quick search (goes to cars.html) -->
+          <form class="search-box" id="search-form" action="cars.html">
+            <div class="search-field">
+              <label for="search-brand">Brand</label>
+              <select id="search-brand" name="brand">
+                <option value="">Any brand</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <label for="search-body">Type</label>
+              <select id="search-body" name="body">
+                <option value="">Any type</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <label for="search-price">Max price</label>
+              <select id="search-price" name="max">
+                <option value="">Any price</option>
+                <option value="750000">EGP 750K</option>
+                <option value="1000000">EGP 1M</option>
+                <option value="1500000">EGP 1.5M</option>
+                <option value="2000000">EGP 2M</option>
+                <option value="3000000">EGP 3M</option>
+                <option value="6000000">EGP 6M</option>
+              </select>
+            </div>
+            <button type="submit" class="btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              Search
+            </button>
+          </form>
+
+          <p class="hero-quiz">Not sure what you want? <a href="quiz.html">Take the 2-minute quiz &rarr;</a></p>
+        </div>
       </div>
 
-      <div class="step">
-        <h3>03</h3>
-        <h4>Find it near you</h4>
-        <p>Open the map and see which dealers have your car in your city.</p>
+      <a class="hero-credit" target="_blank" rel="noopener"
+         href="https://unsplash.com/photos/a-black-sports-car-driving-down-the-road-hgJIOFWgyjs"></a>
+
+      <!-- numbers under the hero (filled by home.js) -->
+      <div class="container">
+        <div class="stats">
+          <div><strong id="stat-cars">0</strong><span>Cars to choose from</span></div>
+          <div><strong id="stat-dealers">0</strong><span>Trusted dealers</span></div>
+          <div><strong id="stat-cities">0</strong><span>Cities covered</span></div>
+          <div><strong>2 min</strong><span>To get your matches</span></div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- BROWSE BY TYPE -->
-  <section class="section dark-section" id="browse">
-    <h2>Browse by type</h2>
-    <div class="line"></div>
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">How it works</span>
+          <h2>Three steps to the right car</h2>
+          <p>No car knowledge needed. Tell us how you live and we do the rest.</p>
+        </div>
 
-    <div class="row">
-      <a href="quiz.html" class="card">
-        <h4>City</h4>
-        <p>Small, easy to park and cheap to run.</p>
-      </a>
+        <div class="steps">
+          <div class="step">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <span class="step-number">01</span>
+            <h3>Answer a few questions</h3>
+            <p>Your budget, how many seats you need, where you drive and what matters most to you.</p>
+          </div>
 
-      <a href="quiz.html" class="card">
-        <h4>Family</h4>
-        <p>Plenty of room with comfort and safety.</p>
-      </a>
+          <div class="step">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 1-5 4.8 1.2 7L12 18l-6.2 3.3L7 14.3 2 9.5l7-1z"/></svg>
+            </div>
+            <span class="step-number">02</span>
+            <h3>Get your top 3 matches</h3>
+            <p>Every car gets a match score and clear reasons why it fits you.</p>
+          </div>
 
-      <a href="quiz.html" class="card">
-        <h4>Off-road</h4>
-        <p>Strong 4x4 cars and SUVs for rough roads.</p>
-      </a>
+          <div class="step">
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <span class="step-number">03</span>
+            <h3>Find it near you</h3>
+            <p>Open the map and see which dealers have your car in your city.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <a href="quiz.html" class="card">
-        <h4>Luxury</h4>
-        <p>Premium cars with style and performance.</p>
-      </a>
-    </div>
-  </section>
+    <!-- BROWSE BY TYPE -->
+    <section class="section section-alt" id="browse">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Browse by type</span>
+          <h2>What kind of car do you need?</h2>
+        </div>
 
-  <!-- CALL TO ACTION -->
-  <section class="cta">
-    <h2>Ready to find your car?</h2>
-    <p>It only takes about two minutes.</p>
-    <a href="quiz.html" class="btn">Start the quiz</a>
-  </section>
+        <!-- each card gets a drawing from home.js (data-body) -->
+        <div class="types">
+          <a href="cars.html?body=hatchback" class="type-card" data-body="hatchback" data-color="#d8262f">
+            <div class="type-image"></div>
+            <h3>City</h3>
+            <p>Small, easy to park and cheap to run.</p>
+          </a>
+          <a href="cars.html?body=van" class="type-card" data-body="van" data-color="#5b5f97">
+            <div class="type-image"></div>
+            <h3>Family</h3>
+            <p>Plenty of room with comfort and safety.</p>
+          </a>
+          <a href="cars.html?body=pickup" class="type-card" data-body="pickup" data-color="#7a8691">
+            <div class="type-image"></div>
+            <h3>Off-road &amp; work</h3>
+            <p>Strong 4x4 pickups for rough roads and heavy loads.</p>
+          </a>
+          <a href="cars.html?body=suv" class="type-card" data-body="suv" data-color="#2d6a4f">
+            <div class="type-image"></div>
+            <h3>SUV</h3>
+            <p>High seating, big boot and room for everyone.</p>
+          </a>
+        </div>
+      </div>
+    </section>
 
-  <!-- FOOTER -->
-  <footer class="footer" id="about">
-    <p class="logo">Car<span>Match</span></p>
-    <p>A university project built by [OUR TEAM NAMES].</p>
-    <p class="copyright">2026 CarMatch. All rights reserved.</p>
-  </footer>
+    <!-- FEATURED CARS -->
+    <section class="section">
+      <div class="container">
+        <div class="section-row">
+          <div>
+            <span class="eyebrow">Featured</span>
+            <h2>Popular cars right now</h2>
+          </div>
+          <a href="cars.html" class="btn btn-outline">See all cars</a>
+        </div>
+        <div class="car-grid" id="featured"></div>
+      </div>
+    </section>
 
+    <!-- CALL TO ACTION -->
+    <section class="cta-wrap">
+      <div class="container">
+        <div class="cta">
+          <div>
+            <h2>Ready to find your car?</h2>
+            <p>It only takes about two minutes. No account needed.</p>
+          </div>
+          <a href="quiz.html" class="btn btn-light">Start the quiz</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- footer is filled by common.js -->
+  <footer id="site-footer"></footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/mock-cars.js"></script>
+  <script src="js/mock-dealers.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>
