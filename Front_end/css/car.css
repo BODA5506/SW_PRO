@@ -1,153 +1,391 @@
-/* ---------- CAR PAGE ---------- */
+/* ---------- CAR DETAILS PAGE ---------- */
 .car-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 50px 60px 90px 60px;
-  min-height: 80vh;
+  padding: 36px 0 90px 0;
 }
 
-.back-link {
-  display: inline-block;
-  margin-bottom: 30px;
-  font-size: 14px;
-  color: var(--light-grey);
+/* ---------- TOP ---------- */
+.car-top {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 40px;
+  align-items: start;
+  margin-bottom: 50px;
 }
 
-.back-link:hover {
-  color: var(--orange);
+.main-photo {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1f1a2a, #131019);
+  aspect-ratio: 16 / 10;
 }
 
-/* loading / not found message */
-.page-message {
-  text-align: center;
-  color: var(--light-grey);
-  padding: 60px 20px;
+.main-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.page-message h2 {
-  font-size: 30px;
-  color: white;
-  margin-bottom: 10px;
-}
-
-.page-message p {
-  margin-bottom: 25px;
-}
-
-/* ---------- PHOTO + INFO SIDE BY SIDE ---------- */
-.car-detail {
+.colours {
   display: flex;
-  align-items: flex-start;
-  gap: 50px;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
-/* the "hidden" attribute loses against display:flex, so we repeat it */
-.car-detail[hidden] {
-  display: none;
+.swatches {
+  display: flex;
+  gap: 8px;
 }
 
-.car-photo {
-  flex: 1 1 50%;
-  min-height: 400px;
-  background-color: #222;
-  background-image: linear-gradient(135deg, #2a2a2a, #111);
-  background-size: cover;
-  background-position: center;
-  border-top: 3px solid var(--orange);
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
 }
 
-.car-info {
-  flex: 1 1 50%;
+.swatch.active {
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
-.car-info h1 {
-  font-size: 46px;
-  line-height: 1.15;
+/* right side */
+.summary-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 10px;
+}
+
+.demo-note.small {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.car-summary h1 {
+  font-size: 36px;
+  margin-bottom: 4px;
+}
+
+.car-sub {
+  color: var(--muted);
+  margin-bottom: 14px;
 }
 
 .car-price {
-  font-family: 'Playfair Display', serif;
-  font-size: 32px;
-  color: var(--orange);
-  margin-bottom: 25px;
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--ink);
 }
 
-/* ---------- SPEC TABLE ---------- */
-.spec-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 30px;
-}
-
-.spec-table th,
-.spec-table td {
-  text-align: left;
-  padding: 12px 0;
-  border-bottom: 1px solid #2a2a2a;
-  font-size: 15px;
-}
-
-.spec-table th {
-  width: 45%;
-  font-weight: 500;
-  color: var(--light-grey);
-}
-
-/* ---------- "BEST FOR" AND "STRENGTHS" LISTS ---------- */
-.info-block {
-  margin-bottom: 25px;
-}
-
-.info-block h3 {
-  font-family: 'Montserrat', sans-serif;
+.car-monthly {
   font-size: 14px;
-  color: var(--orange);
-  margin-bottom: 10px;
+  color: var(--muted);
+  margin-bottom: 20px;
 }
 
-.info-block ul {
+.car-monthly strong {
+  color: var(--primary);
+}
+
+/* 4 small boxes: mileage, fuel, gearbox, seats */
+.quick-specs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.quick-specs div {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.quick-specs span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.quick-specs strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* ---------- FINANCE BOX ---------- */
+.finance {
+  padding: 20px;
+  border-radius: var(--radius);
+  background-color: var(--bg);
+  margin-bottom: 20px;
+}
+
+.finance h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.finance-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.finance input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  margin: 8px 0 14px 0;
+}
+
+.finance-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.finance .field {
+  margin-bottom: 12px;
+}
+
+.finance .field select {
+  padding: 9px 10px;
+  font-size: 14px;
+}
+
+.finance-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.finance-result span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.finance-result strong {
+  font-size: 22px;
+  color: var(--green);
+}
+
+.car-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.car-actions .btn {
+  flex: 1;
+}
+
+.car-actions .save-btn {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.seller-box {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.seller-box strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+/* ---------- BOTTOM ---------- */
+.car-bottom {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.panel {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 30px;
+  background-color: var(--surface);
+}
+
+.panel h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.panel-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 30px;
+}
+
+.spec-grid div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.spec-grid span {
+  color: var(--muted);
+}
+
+.spec-grid strong {
+  color: var(--ink);
+  text-align: right;
+}
+
+#car-description {
+  margin-bottom: 20px;
+}
+
+.highlights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.highlights h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.tick-list {
   list-style: none;
 }
 
-.info-block li {
+.tick-list li {
   position: relative;
-  padding-left: 22px;
-  margin-bottom: 8px;
+  padding-left: 24px;
+  margin-bottom: 6px;
   font-size: 14px;
-  color: var(--light-grey);
 }
 
-/* small orange tick before each line */
-.info-block li::before {
+.tick-list li::before {
   content: "";
   position: absolute;
-  left: 3px;
-  top: 7px;
-  width: 8px;
-  height: 4px;
-  border-left: 2px solid var(--orange);
-  border-bottom: 2px solid var(--orange);
+  left: 4px;
+  top: 6px;
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--green);
+  border-bottom: 2px solid var(--green);
   transform: rotate(-45deg);
 }
 
-/* ---------- PHONE SCREENS ---------- */
-@media (max-width: 800px) {
-  .car-page {
-    padding: 40px 20px 70px 20px;
+/* ---------- PRICE CHART (simple bars) ---------- */
+.price-chart {
+  display: grid;
+  gap: 12px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.bar-row .bar-name {
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  position: relative;
+  height: 26px;
+  border-radius: 6px;
+  background-color: var(--bg);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  background-color: rgba(155, 107, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  min-width: 110px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bar-row.current .bar-name {
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.bar-row.current .bar-fill {
+  background: var(--metal);
+  color: var(--white);
+}
+
+/* ---------- SIMILAR CARS ---------- */
+.similar h2 {
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+
+/* ---------- SMALLER SCREENS ---------- */
+@media (max-width: 960px) {
+  .car-top,
+  .car-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .quick-specs {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .car-detail {
-    flex-direction: column;
-    gap: 30px;
+  .spec-grid,
+  .highlights {
+    grid-template-columns: 1fr;
   }
 
-  .car-photo {
-    width: 100%;
-    min-height: 240px;
+  .car-summary h1 {
+    font-size: 28px;
   }
 
-  .car-info h1 {
-    font-size: 36px;
+  .bar-row {
+    grid-template-columns: 90px 1fr;
   }
 }
