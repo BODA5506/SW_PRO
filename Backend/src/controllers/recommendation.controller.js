@@ -7,6 +7,31 @@ const requestSchema = z.object({
   limit: z.number().int().min(1).max(50).optional(),
 }).optional();
 
+// Extract transmission type from imported listing data.
+export function getTransmission(transmission, features) {
+  if (transmission && transmission.trim()) {
+    return transmission;
+  }
+
+  if (typeof features !== "string") {
+    return null;
+  }
+
+  const featureList = features
+    .split("|")
+    .map((feature) => feature.trim().toLowerCase());
+
+  if (featureList.some((feature) => feature.includes("automatic"))) {
+    return "automatic";
+  }
+
+  if (featureList.some((feature) => feature.includes("manual"))) {
+    return "manual";
+  }
+
+  return null;
+}
+
 export async function getRecommendations(req, res, next) {
   try {
     const validation = requestSchema.safeParse(req.body ?? {});
@@ -98,7 +123,7 @@ export async function getRecommendations(req, res, next) {
     ]);
 
     // 4. Normalize imported listings.
-    const importedCandidates = importedListings.map(listing => ({
+    const importedCandidates = importedListings.map((listing) => ({
       id: String(listing.id),
       source: "imported",
       source_label: "Imported listing",
@@ -111,7 +136,10 @@ export async function getRecommendations(req, res, next) {
       price: listing.price,
       mileage: listing.mileage,
       color: listing.color,
-      transmission: listing.transmission,
+      transmission: getTransmission(
+        listing.transmission,
+        listing.features
+      ),
       location: listing.location,
       date_posted: listing.date_posted,
       features: listing.features,
@@ -120,8 +148,8 @@ export async function getRecommendations(req, res, next) {
 
     // 5. Normalize showroom listings.
     // Each showroom listing becomes a separate recommendation.
-    const showroomCandidates = showroomCars.flatMap(car =>
-      car.showroom_cars.map(listing => ({
+    const showroomCandidates = showroomCars.flatMap((car) =>
+      car.showroom_cars.map((listing) => ({
         id: String(listing.id),
         car_id: car.id,
 
@@ -172,7 +200,7 @@ export async function getRecommendations(req, res, next) {
     const ranked = rankCars(allCandidates, answerGroups);
 
     const hasScorableAnswers = ranked.some(
-      car => car.recommendation.total_scored_questions > 0
+      (car) => car.recommendation.total_scored_questions > 0
     );
 
     if (!hasScorableAnswers) {
@@ -187,7 +215,7 @@ export async function getRecommendations(req, res, next) {
     const limit = validation.data?.limit ?? 10;
 
     const recommendations = ranked
-      .filter(car => car.recommendation.total_scored_questions > 0)
+      .filter((car) => car.recommendation.total_scored_questions > 0)
       .slice(0, limit)
       .map((car, index) => ({
         rank: index + 1,
