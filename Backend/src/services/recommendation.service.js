@@ -13,6 +13,8 @@ const CATEGORY_FIELDS = {
   comfort: "comfort",
   performance: "performance",
   low_maintenance: "low_maintenance",
+  year: "year",
+  model_year: "year",
 };
 
 const BUDGET_CATEGORIES = new Set([
@@ -21,6 +23,71 @@ const BUDGET_CATEGORIES = new Set([
   "price_range",
   "budget_range",
 ]);
+
+const MIN_VALID_PRICE = 10000;
+const MIN_VALID_YEAR = 1950;
+const MAX_VALID_YEAR = 2026;
+
+// Only explicitly known locations are included.
+// General governorate/region names are intentionally excluded.
+const CITY_LOCATIONS = {
+  cairo: new Set([
+    "cairo",
+    "tagamo3 new cairo",
+    "nasr city",
+    "heliopolis",
+    "maadi",
+    "al shorouk",
+    "helwan",
+    "mokattam",
+    "shobra",
+    "madinaty",
+    "ain shams",
+    "sheraton",
+    "badr city",
+    "el salam city",
+    "el marg",
+    "el manial",
+    "zamalek",
+    "el katameya",
+    "new administrative capital",
+  ]),
+
+  giza: new Set([
+    "giza",
+    "6 oct",
+    "sheikh zayed city",
+    "el haram",
+    "pyramids gardens",
+    "mohandessin",
+    "dokki",
+    "hadayek october",
+    "imbaba",
+    "warraq",
+    "saft el laban",
+    "kerdasa",
+  ]),
+
+  alexandria: new Set([
+    "alexandria",
+    "agamy",
+    "abu qir",
+    "borg el arab",
+    "amreya",
+  ]),
+
+  mansoura: new Set([
+    "mansoura",
+  ]),
+
+  hurghada: new Set([
+    "hurghada",
+  ]),
+
+  luxor: new Set([
+    "luxor",
+  ]),
+};
 
 function normalize(value) {
   return String(value ?? "")
@@ -31,18 +98,76 @@ function normalize(value) {
     .replace(/\s+/g, " ");
 }
 
+export function getValidCarYear(car) {
+  const year = Number(car.year);
+
+  if (
+    Number.isInteger(year) &&
+    year >= MIN_VALID_YEAR &&
+    year <= MAX_VALID_YEAR
+  ) {
+    return year;
+  }
+
+  const match = String(car.title ?? "").match(/\b(?:19|20)\d{2}\b/);
+
+  if (!match) return null;
+
+  const extractedYear = Number(match[0]);
+
+  return extractedYear >= MIN_VALID_YEAR &&
+    extractedYear <= MAX_VALID_YEAR
+    ? extractedYear
+    : null;
+}
+
 function getSelectedValues(group) {
   return (group.options ?? [])
     .flatMap(option => [option?.value, option?.text])
     .filter(Boolean);
 }
 
-// Supports numbers, Prisma Decimal values, and prices such as "800,000 EGP".
+function getSelectedCity(answerGroups) {
+  const locationGroup = answerGroups.find(
+    group => normalize(group.question.category) === "location"
+  );
+
+  if (!locationGroup) return null;
+
+  const selectedValues = [
+    ...getSelectedValues(locationGroup),
+    locationGroup.value,
+  ]
+    .filter(value => value !== null && value !== undefined)
+    .map(normalize);
+
+  for (const selected of selectedValues) {
+    if (Object.hasOwn(CITY_LOCATIONS, selected)) {
+      return selected;
+    }
+  }
+
+  return null;
+}
+
+function matchesSelectedCity(car, selectedCity) {
+  if (!selectedCity) return true;
+
+  const carLocation = normalize(car.location);
+
+  if (!carLocation) return false;
+
+  return CITY_LOCATIONS[selectedCity].has(carLocation);
+}
+
+// Prices below 10,000 EGP are treated as unreliable.
 function parsePrice(value) {
   if (value === null || value === undefined) return null;
 
   if (typeof value === "number") {
-    return Number.isFinite(value) ? value : null;
+    return Number.isFinite(value) && value >= MIN_VALID_PRICE
+      ? value
+      : null;
   }
 
   const cleaned = String(value).replace(/,/g, "");
@@ -51,12 +176,15 @@ function parsePrice(value) {
   if (!match) return null;
 
   const price = Number(match[0]);
-  return Number.isFinite(price) ? price : null;
+
+  if (!Number.isFinite(price) || price < MIN_VALID_PRICE) {
+    return null;
+  }
+
+  return price;
 }
 
 function getCandidatePrice(car) {
-  // Imported listings have a text price.
-  // Showroom listings will have a numeric price after mapping in the controller.
   return parsePrice(car.price);
 }
 
@@ -114,6 +242,31 @@ function getQuestionField(question) {
   return CATEGORY_FIELDS[category] ?? null;
 }
 
+function getYearScore(selected, actualYear) {
+  if (actualYear === null) return null;
+
+  const value = normalize(selected);
+
+  if (value === "any") return 1;
+
+  const exactYear = value.match(/\b(?:19|20)\d{2}\b/);
+
+  if (exactYear) {
+    return Number(exactYear[0]) === actualYear ? 1 : 0;
+  }
+
+  const years = value.match(/\b(?:19|20)\d{2}\b/g);
+
+  if (years && years.length >= 2) {
+    const min = Math.min(...years.map(Number));
+    const max = Math.max(...years.map(Number));
+
+    return actualYear >= min && actualYear <= max ? 1 : 0;
+  }
+
+  return null;
+}
+
 export function calculateCarRecommendation(car, answerGroups, allCars = []) {
   let weightedScore = 0;
   let totalWeight = 0;
@@ -134,6 +287,8 @@ export function calculateCarRecommendation(car, answerGroups, allCars = []) {
     low_maintenance: "low_maintenance",
   };
 
+  const carYear = getValidCarYear(car);
+
   for (const group of answerGroups) {
     const question = group.question;
     const category = normalize(question.category);
@@ -141,8 +296,6 @@ export function calculateCarRecommendation(car, answerGroups, allCars = []) {
 
     if (category === "priorities") continue;
 
-    // These categories are not scored yet because their data is
-    // not consistently available in both data sources.
     if (["usage", "condition", "location"].includes(category)) continue;
 
     if (!field) continue;
@@ -157,8 +310,19 @@ export function calculateCarRecommendation(car, answerGroups, allCars = []) {
 
       questionScore = getBudgetScore(group.value, car);
 
-      // Do not penalize a car if its price is unavailable.
       if (questionScore === null) continue;
+    } else if (field === "year") {
+      const selectedValues = getSelectedValues(group);
+
+      if (!selectedValues.length || carYear === null) continue;
+
+      const scores = selectedValues
+        .map(value => getYearScore(value, carYear))
+        .filter(score => score !== null);
+
+      if (!scores.length) continue;
+
+      questionScore = Math.max(...scores);
     } else {
       const selectedValues = getSelectedValues(group);
 
@@ -166,7 +330,6 @@ export function calculateCarRecommendation(car, answerGroups, allCars = []) {
 
       actual = car[field];
 
-      // Missing attributes must not count as mismatches.
       if (
         actual === null ||
         actual === undefined ||
@@ -232,18 +395,58 @@ export function calculateCarRecommendation(car, answerGroups, allCars = []) {
 }
 
 export function rankCars(cars, answerGroups) {
-  return cars
+  const selectedCity = getSelectedCity(answerGroups);
+
+  // Filter by city BEFORE calculating recommendation scores.
+  const filteredCars = selectedCity
+    ? cars.filter(car => matchesSelectedCity(car, selectedCity))
+    : cars;
+
+  const budgetGroup = answerGroups.find(group =>
+    BUDGET_CATEGORIES.has(
+      normalize(group.question.category).replace(/\s+/g, "_")
+    )
+  );
+
+  const maxBudget = Number(budgetGroup?.value);
+
+  return filteredCars
     .map(car => ({
       ...car,
       recommendation: calculateCarRecommendation(
         car,
         answerGroups,
-        cars
+        filteredCars
       ),
     }))
-    .sort((a, b) =>
-      b.recommendation.score - a.recommendation.score ||
-      String(a.brand ?? "").localeCompare(String(b.brand ?? "")) ||
-      String(a.model ?? "").localeCompare(String(b.model ?? ""))
-    );
+    .sort((a, b) => {
+      const scoreDifference =
+        b.recommendation.score - a.recommendation.score;
+
+      if (scoreDifference !== 0) return scoreDifference;
+
+      const priceA = getCandidatePrice(a);
+      const priceB = getCandidatePrice(b);
+
+      const aWithinBudget =
+        Number.isFinite(maxBudget) &&
+        maxBudget > 0 &&
+        priceA !== null &&
+        priceA <= maxBudget;
+
+      const bWithinBudget =
+        Number.isFinite(maxBudget) &&
+        maxBudget > 0 &&
+        priceB !== null &&
+        priceB <= maxBudget;
+
+      if (aWithinBudget && bWithinBudget && priceA !== priceB) {
+        return priceA - priceB;
+      }
+
+      return (
+        String(a.brand ?? "").localeCompare(String(b.brand ?? "")) ||
+        String(a.model ?? "").localeCompare(String(b.model ?? ""))
+      );
+    });
 }

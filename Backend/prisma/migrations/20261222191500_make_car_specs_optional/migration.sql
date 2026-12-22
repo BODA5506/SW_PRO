@@ -1,0 +1,7 @@
+ALTER TABLE "cars"
+  ALTER COLUMN "brand_origin" DROP NOT NULL,
+  ALTER COLUMN "fuel_economy" DROP NOT NULL,
+  ALTER COLUMN "safety" DROP NOT NULL,
+  ALTER COLUMN "comfort" DROP NOT NULL,
+  ALTER COLUMN "performance" DROP NOT NULL,
+  ALTER COLUMN "low_maintenance" DROP NOT NULL;

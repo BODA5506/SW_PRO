@@ -1,14 +1,19 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - CarMatch</title>
 
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
+
 <body data-page="dashboard">
 
   <header id="site-header"></header>
@@ -39,23 +44,41 @@
 
         <nav class="dash-menu" id="dash-menu">
           <a href="#overview" data-section="overview">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
             Overview
           </a>
           <a href="#listings" data-section="listings" class="seller-only">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 13l2-5a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 8l2 5v4H3z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M3 13l2-5a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 8l2 5v4H3z" />
+              <circle cx="7.5" cy="17.5" r="1.8" />
+              <circle cx="16.5" cy="17.5" r="1.8" />
+            </svg>
             Showroom inventory
           </a>
           <a href="#saved" data-section="saved">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2.3 4.5 6 4.5c2.1 0 3.4 1.1 4 2.2.6-1.1 1.9-2.2 4-2.2 3.7 0 5.6 4 4 7.2C19.5 16.4 12 21 12 21z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path
+                d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2.3 4.5 6 4.5c2.1 0 3.4 1.1 4 2.2.6-1.1 1.9-2.2 4-2.2 3.7 0 5.6 4 4 7.2C19.5 16.4 12 21 12 21z" />
+            </svg>
             Saved cars
           </a>
           <a href="#history" data-section="history">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
             Quiz history
           </a>
           <a href="#profile" data-section="profile">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+            </svg>
             Profile
           </a>
         </nav>
@@ -111,6 +134,49 @@
             <button type="button" class="btn" data-add-car>+ Add a car</button>
           </div>
 
+          <!-- SHOWROOM SETUP -->
+          <div class="panel showroom-setup" id="showroom-setup" hidden>
+            <div class="panel-head">
+              <h2>Create your showroom</h2>
+            </div>
+
+            <p class="muted-text">
+              Set up your showroom before adding cars to your inventory.
+            </p>
+
+            <form id="showroom-form">
+              <div class="field-row">
+                <div class="field">
+                  <label for="showroom-name">Showroom name *</label>
+                  <input type="text" id="showroom-name" required minlength="2" maxlength="150">
+                </div>
+
+                <div class="field">
+                  <label for="showroom-city">City *</label>
+                  <input type="text" id="showroom-city" required minlength="2" maxlength="100">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="showroom-address">Address</label>
+                  <input type="text" id="showroom-address" maxlength="500">
+                </div>
+
+                <div class="field">
+                  <label for="showroom-phone">Phone</label>
+                  <input type="tel" id="showroom-phone" maxlength="30">
+                </div>
+              </div>
+
+              <p class="form-message" id="showroom-message"></p>
+
+              <button type="submit" class="btn" id="showroom-submit">
+                Create showroom
+              </button>
+            </form>
+          </div>
+
           <div class="toolbar">
             <input type="text" class="input" id="listing-search" placeholder="Search your cars...">
             <div class="filter-tabs" id="status-tabs">
@@ -157,7 +223,13 @@
           <div class="panel table-wrap">
             <table class="table">
               <thead>
-                <tr><th>Date</th><th>Budget</th><th>Main use</th><th>Best match</th><th></th></tr>
+                <tr>
+                  <th>Date</th>
+                  <th>Budget</th>
+                  <th>Main use</th>
+                  <th>Best match</th>
+                  <th></th>
+                </tr>
               </thead>
               <tbody id="history-body"></tbody>
             </table>
@@ -219,24 +291,35 @@
 
       <div class="modal-body">
         <div class="field-row">
-          <div class="field"><label for="c-brand">Brand *</label><input type="text" id="c-brand" list="brand-list" autocomplete="off" required><datalist id="brand-list"></datalist></div>
-          <div class="field"><label for="c-model">Model *</label><input type="text" id="c-model" list="model-list" autocomplete="off" required><datalist id="model-list"></datalist></div>
+          <div class="field"><label for="c-brand">Brand *</label><input type="text" id="c-brand" list="brand-list"
+              autocomplete="off" required><datalist id="brand-list"></datalist></div>
+          <div class="field"><label for="c-model">Model *</label><input type="text" id="c-model" list="model-list"
+              autocomplete="off" required><datalist id="model-list"></datalist></div>
         </div>
-        <p class="catalog-hint" id="catalog-hint">Pick a brand and model from the list to fill in the details from our car database.</p>
+        <p class="catalog-hint" id="catalog-hint">Pick a brand and model from the list to fill in the details from our
+          car database.</p>
         <div class="field-row">
-          <div class="field"><label for="c-year">Year *</label><input type="number" id="c-year" min="1990" max="2027" required></div>
-          <div class="field"><label for="c-price">Price (EGP) *</label><input type="number" id="c-price" min="10000" step="1000" required></div>
+          <div class="field"><label for="c-year">Year *</label><input type="number" id="c-year" min="1990" max="2027"
+              required></div>
+          <div class="field"><label for="c-price">Price (EGP) *</label><input type="number" id="c-price" min="10000"
+              step="1000" required></div>
         </div>
         <div class="field-row">
           <div class="field">
             <label for="c-condition">Condition</label>
-            <select id="c-condition"><option value="used">Used</option><option value="new">New</option></select>
+            <select id="c-condition">
+              <option value="used">Used</option>
+              <option value="new">New</option>
+            </select>
           </div>
           <div class="field">
             <label for="c-body">Body type</label>
             <select id="c-body">
-              <option value="sedan">Sedan</option><option value="hatchback">Hatchback</option>
-              <option value="suv">SUV</option><option value="pickup">Pickup</option><option value="van">Van / MPV</option>
+              <option value="sedan">Sedan</option>
+              <option value="hatchback">Hatchback</option>
+              <option value="suv">SUV</option>
+              <option value="pickup">Pickup</option>
+              <option value="van">Van / MPV</option>
             </select>
           </div>
         </div>
@@ -244,24 +327,34 @@
           <div class="field">
             <label for="c-fuel">Fuel</label>
             <select id="c-fuel">
-              <option value="petrol">Petrol</option><option value="diesel">Diesel</option>
-              <option value="hybrid">Hybrid</option><option value="electric">Electric</option>
+              <option value="petrol">Petrol</option>
+              <option value="diesel">Diesel</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="electric">Electric</option>
             </select>
           </div>
           <div class="field">
             <label for="c-transmission">Gearbox</label>
-            <select id="c-transmission"><option value="automatic">Automatic</option><option value="manual">Manual</option></select>
+            <select id="c-transmission">
+              <option value="automatic">Automatic</option>
+              <option value="manual">Manual</option>
+            </select>
           </div>
         </div>
         <div class="field-row">
-          <div class="field"><label for="c-seats">Seats</label><input type="number" id="c-seats" min="2" max="9" value="5"></div>
-          <div class="field"><label for="c-mileage">Mileage (km)</label><input type="number" id="c-mileage" min="0" step="500" value="0"></div>
+          <div class="field"><label for="c-seats">Seats</label><input type="number" id="c-seats" min="2" max="9"
+              value="5"></div>
+          <div class="field"><label for="c-mileage">Mileage (km)</label><input type="number" id="c-mileage" min="0"
+              step="500" value="0"></div>
         </div>
         <div class="field-row">
           <div class="field">
             <label for="c-city">City</label>
             <select id="c-city">
-              <option>Cairo</option><option>Giza</option><option>Alexandria</option><option>Mansoura</option>
+              <option>Cairo</option>
+              <option>Giza</option>
+              <option>Alexandria</option>
+              <option>Mansoura</option>
             </select>
           </div>
           <div class="field">
@@ -270,10 +363,15 @@
           </div>
         </div>
         <div class="field-row">
-          <div class="field"><label for="c-engine">Engine</label><input type="text" id="c-engine" placeholder="e.g. 1.6L 4-cylinder"></div>
+          <div class="field"><label for="c-engine">Engine</label><input type="text" id="c-engine"
+              placeholder="e.g. 1.6L 4-cylinder"></div>
           <div class="field">
             <label for="c-status">Status</label>
-            <select id="c-status"><option value="active">Active (visible)</option><option value="draft">Draft (hidden)</option><option value="sold">Sold</option></select>
+            <select id="c-status">
+              <option value="active">Active (visible)</option>
+              <option value="draft">Draft (hidden)</option>
+              <option value="sold">Sold</option>
+            </select>
           </div>
         </div>
 
@@ -317,4 +415,6 @@
   <script src="js/common.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
+
 </html>
+```

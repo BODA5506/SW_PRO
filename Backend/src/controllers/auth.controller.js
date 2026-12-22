@@ -1,4 +1,3 @@
-
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
@@ -13,6 +12,7 @@ const signupSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(255),
   password: z.string().min(8).max(72),
+  role: z.enum(["customer", "showroom_owner"]).default("customer"),
 });
 
 const loginSchema = z.object({
@@ -45,7 +45,7 @@ export async function signup(req, res) {
       });
     }
 
-    const { name, password } = validation.data;
+    const { name, password, role } = validation.data;
     const email = validation.data.email.toLowerCase();
 
     const existingUser = await FindByEmail(email);
@@ -63,7 +63,7 @@ export async function signup(req, res) {
       name,
       email,
       password_hash,
-      role: "customer",
+      role,
     });
 
     const token = generateToken(user);

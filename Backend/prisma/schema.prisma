@@ -11,18 +11,18 @@ datasource db {
 model cars {
   id              Int             @id @default(autoincrement())
   brand           String          @db.VarChar(100)
-  brand_origin    String          @db.VarChar(100)
+  brand_origin    String?         @db.VarChar(100)
   model           String          @db.VarChar(100)
   year            Int
   body_type       String          @db.VarChar(50)
   fuel_type       String          @db.VarChar(50)
   transmission    String          @db.VarChar(50)
   seats           Int
-  fuel_economy    Int
-  safety          Int
-  comfort         Int
-  performance     Int
-  low_maintenance Int
+  fuel_economy    Int?
+  safety          Int?
+  comfort         Int?
+  performance     Int?
+  low_maintenance Int?
   description     String?
   showroom_cars   showroom_cars[]
 }
@@ -51,10 +51,10 @@ model questions {
   type             String             @db.VarChar(50)
   weight           Int
   order_num        Int
-  range_min        Int?
-  range_max        Int?
-  range_step       Int?
   range_default    Int?
+  range_max        Int?
+  range_min        Int?
+  range_step       Int?
   key              String?
   hint             String?
   max_selections   Int?
@@ -93,8 +93,8 @@ model user_answers {
   user_id          Int
   question_id      Int
   option_id        Int?
-  answer_value     Float?
   created_at       DateTime          @default(now()) @db.Timestamptz(6)
+  answer_value     Float?
   question_options question_options? @relation(fields: [option_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_answers_option")
   questions        questions         @relation(fields: [question_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_answers_question")
   users            users             @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_answers_user")
@@ -112,17 +112,17 @@ model users {
 }
 
 model cars_import {
+  title        String?
+  company      String?
+  model        String?
+  year         Float?
+  price        String?
+  mileage      String?
+  color        String?
+  transmission String?
+  location     String?
+  date_posted  String?
+  features     String?
+  detail_link  String?
   id           BigInt  @id @default(autoincrement())
-  title        String? @db.Text
-  company      String? @db.Text
-  model        String? @db.Text
-  year         Float?  @db.DoublePrecision
-  price        String? @db.Text
-  mileage      String? @db.Text
-  color        String? @db.Text
-  transmission String? @db.Text
-  location     String? @db.Text
-  date_posted  String? @db.Text
-  features     String? @db.Text
-  detail_link  String? @db.Text
 }
