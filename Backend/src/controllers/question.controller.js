@@ -118,118 +118,124 @@ export async function saveAnswers(req, res) {
       }
     }
 
-    await prisma.$transaction(async (tx) => {
-      const records = [];
+    await prisma.$transaction(
+      async (tx) => {
+        const records = [];
 
-      // Validate each answer against its question.
-      for (const answer of answers) {
-        const question = await tx.questions.findUnique({
-          where: {
-            id: answer.question_id,
-          },
-          include: {
-            question_options: {
-              select: {
-                id: true,
+        // Validate each answer against its question.
+        for (const answer of answers) {
+          const question = await tx.questions.findUnique({
+            where: {
+              id: answer.question_id,
+            },
+            include: {
+              question_options: {
+                select: {
+                  id: true,
+                },
               },
             },
+          });
+
+          if (!question) {
+            const error = new Error("Question not found");
+            error.status = 404;
+            throw error;
+          }
+
+          // RANGE QUESTION
+          if (question.type === "range") {
+            if (
+              answer.option_ids.length !== 0 ||
+              answer.value === undefined ||
+              answer.value === null
+            ) {
+              const error = new Error(
+                "Range questions require a numeric value and no options"
+              );
+              error.status = 400;
+              throw error;
+            }
+
+            if (
+              (question.range_min !== null &&
+                answer.value < question.range_min) ||
+              (question.range_max !== null &&
+                answer.value > question.range_max)
+            ) {
+              const error = new Error(
+                "Range value is outside the allowed limits"
+              );
+              error.status = 400;
+              throw error;
+            }
+
+            records.push({
+              user_id: userId,
+              question_id: answer.question_id,
+              option_id: null,
+              answer_value: answer.value,
+            });
+
+            continue;
+          }
+
+          // NON-RANGE QUESTIONS
+          if (
+            answer.option_ids.length === 0 ||
+            (answer.value !== undefined && answer.value !== null)
+          ) {
+            const error = new Error(
+              "Option questions require option IDs and cannot have a numeric value"
+            );
+            error.status = 400;
+            throw error;
+          }
+
+          const validOptionIds = question.question_options.map(
+            option => option.id
+          );
+
+          const allOptionsBelongToQuestion =
+            answer.option_ids.every(
+              id => validOptionIds.includes(id)
+            );
+
+          if (!allOptionsBelongToQuestion) {
+            const error = new Error(
+              "Invalid option for this question"
+            );
+            error.status = 400;
+            throw error;
+          }
+
+          for (const optionId of answer.option_ids) {
+            records.push({
+              user_id: userId,
+              question_id: answer.question_id,
+              option_id: optionId,
+              answer_value: null,
+            });
+          }
+        }
+
+        // Replace previous answers for this user.
+        await tx.user_answers.deleteMany({
+          where: {
+            user_id: userId,
           },
         });
 
-        if (!question) {
-          const error = new Error("Question not found");
-          error.status = 404;
-          throw error;
-        }
-
-        // RANGE QUESTION
-        if (question.type === "range") {
-          if (
-            answer.option_ids.length !== 0 ||
-            answer.value === undefined ||
-            answer.value === null
-          ) {
-            const error = new Error(
-              "Range questions require a numeric value and no options"
-            );
-            error.status = 400;
-            throw error;
-          }
-
-          if (
-            (question.range_min !== null &&
-              answer.value < question.range_min) ||
-            (question.range_max !== null &&
-              answer.value > question.range_max)
-          ) {
-            const error = new Error(
-              "Range value is outside the allowed limits"
-            );
-            error.status = 400;
-            throw error;
-          }
-
-          records.push({
-            user_id: userId,
-            question_id: answer.question_id,
-            option_id: null,
-            answer_value: answer.value,
-          });
-
-          continue;
-        }
-
-        // NON-RANGE QUESTIONS
-        if (
-          answer.option_ids.length === 0 ||
-          answer.value !== undefined && answer.value !== null
-        ) {
-          const error = new Error(
-            "Option questions require option IDs and cannot have a numeric value"
-          );
-          error.status = 400;
-          throw error;
-        }
-
-        const validOptionIds = question.question_options.map(
-          option => option.id
-        );
-
-        const allOptionsBelongToQuestion =
-          answer.option_ids.every(
-            id => validOptionIds.includes(id)
-          );
-
-        if (!allOptionsBelongToQuestion) {
-          const error = new Error(
-            "Invalid option for this question"
-          );
-          error.status = 400;
-          throw error;
-        }
-
-        for (const optionId of answer.option_ids) {
-          records.push({
-            user_id: userId,
-            question_id: answer.question_id,
-            option_id: optionId,
-            answer_value: null,
-          });
-        }
+        // Save new answers.
+        await tx.user_answers.createMany({
+          data: records,
+        });
+      },
+      {
+        maxWait: 20000,
+        timeout: 30000,
       }
-
-      // Replace previous answers for this user.
-      await tx.user_answers.deleteMany({
-        where: {
-          user_id: userId,
-        },
-      });
-
-      // Save new answers.
-      await tx.user_answers.createMany({
-        data: records,
-      });
-    });
+    );
 
     return res.status(201).json({
       success: true,
