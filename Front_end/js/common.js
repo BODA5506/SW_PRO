@@ -194,9 +194,10 @@ async function loadCatalog() {
   }
 
   // cars added by showroom owners in this browser (dashboard)
-  getListings().forEach(listing => {
-    if (listing.status === "active" && !cars.some(c => c.id === listing.id)) cars.push(listing);
-  });
+  
+getListings().forEach(listing => {
+  if (listing.status === "active" && !cars.some(c => c.id === listing.id)) cars.push(listing);
+});
 
   if (!brands) {
     brands = [...new Set(cars.map(c => c.brand).filter(Boolean))].sort();
