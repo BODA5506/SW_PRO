@@ -267,20 +267,32 @@ function normalizeCar(raw) {
   // Year
   car.year = Number(raw.year) || "—";
 
-  // Price: supports numbers and strings such as "EGP 1,250,000"
-  const priceText = String(raw.price ?? "").replace(/,/g, "");
+ // Get active showroom listings for this car
+  // Get active showroom listings for this car
+  const activeListings = (raw.showroom_cars || [])
+    .filter(listing => listing.status === "active")
+    .sort((a, b) => Number(a.price) - Number(b.price));
+
+  // Use direct price if available, otherwise use the cheapest active listing
+  const listing = activeListings[0];
+
+  const priceValue = raw.price ?? listing?.price ?? 0;
+  const priceText = String(priceValue).replace(/,/g, "");
   const priceMatch = priceText.match(/\d+(?:\.\d+)?/);
+
   car.price = priceMatch ? Number(priceMatch[0]) : 0;
 
-  // Mileage: supports values such as "120,000 km"
-  const mileageText = String(raw.mileage ?? raw.mileage_km ?? "")
-    .replace(/,/g, "");
+  // Use listing details when the car itself has no values
+  const mileageValue = raw.mileage ?? raw.mileage_km ?? listing?.mileage_km ?? 0;
+  const mileageText = String(mileageValue).replace(/,/g, "");
   const mileageMatch = mileageText.match(/\d+(?:\.\d+)?/);
+
   car.mileage = mileageMatch ? Number(mileageMatch[0]) : 0;
+
+  car.condition = raw.condition || listing?.condition || "unknown";
 
   // Do not invent specifications that are missing from the database
   car.seats = raw.seats ?? "—";
-  car.condition = raw.condition || "unknown";
 
   car.fuel = slug(
     nameOf(raw.fuel) ||
