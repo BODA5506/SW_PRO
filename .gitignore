@@ -30,3 +30,9 @@ __pycache__/
 
 # VS Code
 .vscode/
+# Temporary diagnostic and test files
+Backend/check-*.mjs
+Backend/inspect-*.mjs
+Backend/test-image.png
+smoke.test.js.backup
+..My_Project_Backend.zip

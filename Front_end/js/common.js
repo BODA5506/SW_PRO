@@ -327,6 +327,14 @@ function normalizeCar(raw) {
 
   car.score = Math.round(Number(score) || 0);
 
+  // Data coverage: percentage of available car attributes
+const dataCoverage =
+  recommendation.data_coverage ?? raw.data_coverage;
+
+car.dataCoverage =
+  dataCoverage == null || !Number.isFinite(Number(dataCoverage))
+    ? null
+    : Math.round(Number(dataCoverage));
   // Recommendation reasons
   const reasons = recommendation.reasons || raw.reasons || [];
 

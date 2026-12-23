@@ -81,12 +81,13 @@ function normalizeListing(raw) {
     city: showroom.city || "",
     color,
 
+    image: car.image_url || null,
+
     status: raw.status || "active",
     description: car.description || "",
 
     createdAt: raw.created_at || raw.createdAt || new Date().toISOString(),
 
-    // Keep the original server object for reference.
     serverData: raw
   };
 }
@@ -102,8 +103,6 @@ async function loadOwnerData() {
     ? showroomResult.showrooms
     : [];
 
-  // The current dashboard UI supports one selected showroom.
-  // If the owner has more than one, use the newest one returned by the API.
   myShowroom = showrooms.length ? showrooms[0] : null;
 
   if (!myShowroom) {
@@ -120,12 +119,13 @@ async function loadOwnerData() {
 
   serverListings = listings.map(normalizeListing);
 
-  // Keep a local cache for existing page helpers.
   saveListings(serverListings);
 }
 
 function showApiError(messageElement, error) {
-  messageElement.textContent = error.message || "Something went wrong. Please try again.";
+  messageElement.textContent =
+    error.message || "Something went wrong. Please try again.";
+
   messageElement.className = "form-message error";
 }
 
@@ -153,6 +153,7 @@ function showSection(name) {
 
   sections.forEach(section => {
     const element = document.getElementById("section-" + section);
+
     if (element) {
       element.classList.toggle("active", section === name);
     }
@@ -292,7 +293,6 @@ function renderShowroomState() {
 
   if (setup) setup.hidden = hasShowroom;
 
-  // Do not allow adding cars before creating a showroom.
   document.querySelectorAll("[data-add-car]").forEach(button => {
     button.hidden = !hasShowroom;
   });
@@ -326,7 +326,7 @@ function statTile(title, value, note) {
 
 function miniRow(car, rightText, extra) {
   const row = make("a", "mini-row");
-  row.href = "car.html?id=" + encodeURIComponent(car.id);
+row.href = "car.html?id=" + encodeURIComponent(car.car_id || car.id);
   row.appendChild(carImage(car));
 
   const text = make("div");
@@ -414,6 +414,7 @@ function renderOverview() {
 
     grid.appendChild(statTile("Saved cars", saved.length, "with the heart button"));
     grid.appendChild(statTile("Quizzes taken", history.length, "on this device"));
+
     grid.appendChild(
       statTile(
         "Best match",
@@ -513,7 +514,7 @@ function renderInventory() {
     );
 
     const image = make("a", "inv-image");
-    image.href = "car.html?id=" + encodeURIComponent(car.id);
+image.href = "car.html?id=" + encodeURIComponent(car.car_id || car.id);
     image.appendChild(carImage(car));
 
     const badgeInfo = STATUS_BADGES[car.status] || STATUS_BADGES.active;
@@ -839,6 +840,9 @@ function openModal(car) {
   field("c-status").value = current.status;
   field("c-description").value = current.description || "";
 
+  // Clear any previously selected file whenever the modal opens.
+  field("c-image").value = "";
+
   setChecked("c-usage", current.usage);
   setChecked("c-strengths", current.strengths);
 
@@ -861,6 +865,35 @@ function showCarFormError(message) {
   element.textContent = message;
   element.className = "form-message error";
 }
+
+// =========================================================
+// IMAGE VALIDATION
+// =========================================================
+
+function validateCarImage(file) {
+  if (!file) return null;
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    return "Only JPG, PNG and WebP images are allowed.";
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    return "Image size must not exceed 5 MB.";
+  }
+
+  return null;
+}
+
+
+// =========================================================
+// SAVE CAR
+// =========================================================
 
 async function saveCarFromForm() {
   const message = document.getElementById("car-message");
@@ -908,6 +941,15 @@ async function saveCarFromForm() {
   const status = field("c-status").value;
   const color = field("c-color").value;
 
+  const imageFile = field("c-image").files[0];
+
+  const imageError = validateCarImage(imageFile);
+
+  if (imageError) {
+    showCarFormError(imageError);
+    return;
+  }
+
   const listingData = {
     price,
     condition,
@@ -916,8 +958,7 @@ async function saveCarFromForm() {
     color: color || null
   };
 
-  // The current PATCH endpoint updates listing fields, not the linked
-  // car's technical specifications. Do not silently discard such edits.
+  // The current PATCH endpoint updates listing fields only.
   if (editingId && editingOriginal) {
     const changedCarDetails =
       brand !== editingOriginal.brand ||
@@ -931,6 +972,14 @@ async function saveCarFromForm() {
     if (changedCarDetails) {
       showCarFormError(
         "The current backend can edit price, condition, mileage, color and status only. It cannot edit the car's basic specifications."
+      );
+      return;
+    }
+
+    // Do not silently ignore a selected image during editing.
+    if (imageFile) {
+      showCarFormError(
+        "Image upload while editing is not available yet. Please add a new listing to upload an image."
       );
       return;
     }
@@ -973,10 +1022,27 @@ async function saveCarFromForm() {
         };
       }
 
-      const result = await syncWithServer(
+      // Multipart request for car data and optional image.
+      const formData = new FormData();
+
+      Object.entries(body).forEach(([key, value]) => {
+        if (key === "car") {
+          formData.append("car", JSON.stringify(value));
+        } else {
+          formData.append(key, String(value ?? ""));
+        }
+      });
+
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+
+      const result = await apiRequest(
         ENDPOINTS.showroomCars,
-        "POST",
-        body
+        {
+          method: "POST",
+          body: formData
+        }
       );
 
       if (result && result.listing) {
@@ -992,7 +1058,11 @@ async function saveCarFromForm() {
     renderInventory();
     renderOverview();
 
-    showToast(editingId ? "Car listing updated" : "Car added to your inventory");
+    showToast(
+      editingId
+        ? "Car listing updated"
+        : "Car added to your inventory"
+    );
 
   } catch (error) {
     showApiError(message, error);
@@ -1162,7 +1232,6 @@ function setupProfile() {
         localStorage.removeItem(key);
       });
 
-      // Server showroom listings are not deleted by clearing browser data.
       renderProfile();
       showToast("Your local data was cleared");
     }

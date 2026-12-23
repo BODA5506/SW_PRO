@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import {
   createListing,
@@ -12,6 +11,8 @@ import {
   requireRole,
 } from "../middlewares/auth.middleware.js";
 
+import { uploadImage } from "../middlewares/upload.middleware.js";
+
 const router = Router();
 
 router.use(
@@ -19,16 +20,12 @@ router.use(
   requireRole("showroom_owner", "admin")
 );
 
-// Get all listings belonging to the logged-in showroom owner
 router.get("/my", getMyListings);
 
-// Create a new car listing
-router.post("/", createListing);
+// استقبال صورة واحدة مع بيانات السيارة
+router.post("/", uploadImage.single("image"), createListing);
 
-// Update a listing
 router.patch("/:id", updateListing);
-
-// Delete a listing
 router.delete("/:id", deleteListing);
 
 export default router;

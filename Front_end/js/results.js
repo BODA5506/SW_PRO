@@ -108,6 +108,18 @@ function buildResultCard(car, position, city) {
   title.appendChild(ring);
   card.appendChild(title);
 
+// Data coverage
+if (car.dataCoverage !== null && car.dataCoverage !== undefined) {
+  const coverage = make(
+    "p",
+    "data-coverage",
+    "Data availability: " + car.dataCoverage + "%"
+  );
+
+  coverage.title = "How much information is available to evaluate this car";
+  card.appendChild(coverage);
+}
+
   const tags = make("div", "result-tags");
   [car.seats + " seats", label("fuel", car.fuel), label("transmission", car.transmission)]
     .forEach(text => tags.appendChild(make("span", "tag", text)));

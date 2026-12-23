@@ -1,6 +1,14 @@
-
 import { z } from "zod";
+import { Readable } from "node:stream";
 import { prisma } from "../config/prisma.js";
+import {
+  cloudinary,
+  isConfigured,
+} from "../config/cloudinary.js";
+
+// =========================================================
+// Validation schemas
+// =========================================================
 
 const carDataSchema = z.object({
   brand: z.string().trim().min(1).max(100),
@@ -40,15 +48,115 @@ const updateListingSchema = z.object({
   message: "At least one field must be provided",
 });
 
+// =========================================================
+// Helpers
+// =========================================================
+
 function parseId(value) {
   const id = Number(value);
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-// Create a listing and optionally create its car record
-export async function createListing(req, res, next) {
+function convertNumber(value) {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  const number = Number(value);
+  return Number.isFinite(number) ? number : value;
+}
+
+function normalizeMultipartBody(body) {
+  const data = { ...body };
+
+  if (data.car && typeof data.car === "string") {
+    try {
+      data.car = JSON.parse(data.car);
+    } catch {
+      const error = new Error("Invalid car data JSON");
+      error.status = 400;
+      throw error;
+    }
+  }
+
+  for (const field of [
+    "showroom_id",
+    "car_id",
+    "price",
+    "mileage_km",
+  ]) {
+    if (data[field] !== undefined) {
+      data[field] = convertNumber(data[field]);
+    }
+  }
+
+  if (data.car && typeof data.car === "object") {
+    for (const field of ["year", "seats"]) {
+      if (data.car[field] !== undefined) {
+        data.car[field] = convertNumber(data.car[field]);
+      }
+    }
+  }
+
+  if (data.car_id === null) {
+    delete data.car_id;
+  }
+
+  if (data.mileage_km === null) {
+    data.mileage_km = null;
+  }
+
+  if (data.color === "") {
+    data.color = null;
+  }
+
+  return data;
+}
+
+function uploadToCloudinary(buffer) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "smartcar/cars",
+        resource_type: "image",
+      },
+      (error, result) => {
+        if (error) {
+          return reject(error);
+        }
+
+        resolve({
+          image_url: result.secure_url,
+          public_id: result.public_id,
+        });
+      }
+    );
+
+    Readable.from(buffer).pipe(stream);
+  });
+}
+
+async function deleteCloudinaryImage(publicId) {
+  if (!publicId) return;
+
   try {
-    const validation = createListingSchema.safeParse(req.body);
+    await cloudinary.uploader.destroy(publicId);
+  } catch (error) {
+    console.error("Cloudinary cleanup failed:", error.message);
+  }
+}
+
+// =========================================================
+// Create listing and optionally create its car record
+// =========================================================
+
+export async function createListing(req, res, next) {
+  let uploadedImage = null;
+
+  try {
+    const normalizedBody = normalizeMultipartBody(req.body);
+
+    const validation = createListingSchema.safeParse(normalizedBody);
 
     if (!validation.success) {
       return res.status(400).json({
@@ -87,6 +195,18 @@ export async function createListing(req, res, next) {
       });
     }
 
+    // Upload image if provided.
+    if (req.file) {
+      if (!isConfigured) {
+        return res.status(503).json({
+          success: false,
+          message: "Image upload service is not configured",
+        });
+      }
+
+      uploadedImage = await uploadToCloudinary(req.file.buffer);
+    }
+
     const listing = await prisma.$transaction(async (tx) => {
       let finalCarId = car_id;
 
@@ -101,9 +221,23 @@ export async function createListing(req, res, next) {
           error.status = 404;
           throw error;
         }
+
+        if (uploadedImage) {
+          await tx.cars.update({
+            where: { id: finalCarId },
+            data: {
+              image_url: uploadedImage.image_url,
+            },
+          });
+        }
       } else {
         const newCar = await tx.cars.create({
-          data: car,
+          data: {
+            ...car,
+            ...(uploadedImage
+              ? { image_url: uploadedImage.image_url }
+              : {}),
+          },
         });
 
         finalCarId = newCar.id;
@@ -129,11 +263,18 @@ export async function createListing(req, res, next) {
       listing,
     });
   } catch (error) {
+    if (uploadedImage?.public_id) {
+      await deleteCloudinaryImage(uploadedImage.public_id);
+    }
+
     return next(error);
   }
 }
 
+// =========================================================
 // Get listings belonging to the logged-in owner
+// =========================================================
+
 export async function getMyListings(req, res, next) {
   try {
     const where =
@@ -166,7 +307,10 @@ export async function getMyListings(req, res, next) {
   }
 }
 
+// =========================================================
 // Update listing
+// =========================================================
+
 export async function updateListing(req, res, next) {
   try {
     const id = parseId(req.params.id);
@@ -178,7 +322,9 @@ export async function updateListing(req, res, next) {
       });
     }
 
-    const validation = updateListingSchema.safeParse(req.body);
+    const validation = updateListingSchema.safeParse(
+      normalizeMultipartBody(req.body)
+    );
 
     if (!validation.success) {
       return res.status(400).json({
@@ -239,7 +385,10 @@ export async function updateListing(req, res, next) {
   }
 }
 
+// =========================================================
 // Delete listing
+// =========================================================
+
 export async function deleteListing(req, res, next) {
   try {
     const id = parseId(req.params.id);
@@ -290,7 +439,10 @@ export async function deleteListing(req, res, next) {
   }
 }
 
+// =========================================================
 // Get public listings of a specific showroom
+// =========================================================
+
 export async function getShowroomListings(req, res, next) {
   try {
     const showroomId = parseId(req.params.id);

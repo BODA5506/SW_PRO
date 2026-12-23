@@ -24,6 +24,7 @@ model cars {
   performance     Int?
   low_maintenance Int?
   description     String?
+  image_url String? @db.VarChar(1000)
   showroom_cars   showroom_cars[]
 }
 

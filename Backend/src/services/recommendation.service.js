@@ -6,6 +6,7 @@ const CATEGORY_FIELDS = {
   fuel_type: "fuel_type",
   transmission: "transmission",
   seats: "seats",
+  condition: "condition",
   brand_origin: "brand_origin",
   origin: "brand_origin",
   fuel_economy: "fuel_economy",
@@ -28,8 +29,19 @@ const MIN_VALID_PRICE = 10000;
 const MIN_VALID_YEAR = 1950;
 const MAX_VALID_YEAR = 2026;
 
-// Only explicitly known locations are included.
-// General governorate/region names are intentionally excluded.
+// Default weights for questions whose database weight is zero.
+const DEFAULT_WEIGHTS = {
+  budget: 25,
+  usage: 10,
+  seats: 15,
+  body: 15,
+  fuel: 10,
+  transmission: 10,
+  condition: 5,
+  year: 10,
+};
+
+// Known locations only.
 const CITY_LOCATIONS = {
   cairo: new Set([
     "cairo",
@@ -76,17 +88,9 @@ const CITY_LOCATIONS = {
     "amreya",
   ]),
 
-  mansoura: new Set([
-    "mansoura",
-  ]),
-
-  hurghada: new Set([
-    "hurghada",
-  ]),
-
-  luxor: new Set([
-    "luxor",
-  ]),
+  mansoura: new Set(["mansoura"]),
+  hurghada: new Set(["hurghada"]),
+  luxor: new Set(["luxor"]),
 };
 
 function normalize(value) {
@@ -96,6 +100,28 @@ function normalize(value) {
     .replace(/[_-]+/g, " ")
     .replace(/[^a-z0-9. ]/g, " ")
     .replace(/\s+/g, " ");
+}
+
+function getCategory(group) {
+  return normalize(group.question.category);
+}
+
+function getSelectedValues(group) {
+  return (group.options ?? [])
+    .flatMap((option) => [option?.value, option?.text])
+    .filter(
+      (value) => value !== null && value !== undefined && value !== ""
+    );
+}
+
+function getEffectiveWeight(question, category) {
+  const databaseWeight = Number(question.weight);
+
+  if (Number.isFinite(databaseWeight) && databaseWeight > 0) {
+    return databaseWeight;
+  }
+
+  return DEFAULT_WEIGHTS[category] ?? 5;
 }
 
 export function getValidCarYear(car) {
@@ -121,15 +147,9 @@ export function getValidCarYear(car) {
     : null;
 }
 
-function getSelectedValues(group) {
-  return (group.options ?? [])
-    .flatMap(option => [option?.value, option?.text])
-    .filter(Boolean);
-}
-
 function getSelectedCity(answerGroups) {
   const locationGroup = answerGroups.find(
-    group => normalize(group.question.category) === "location"
+    (group) => getCategory(group) === "location"
   );
 
   if (!locationGroup) return null;
@@ -138,7 +158,7 @@ function getSelectedCity(answerGroups) {
     ...getSelectedValues(locationGroup),
     locationGroup.value,
   ]
-    .filter(value => value !== null && value !== undefined)
+    .filter((value) => value !== null && value !== undefined)
     .map(normalize);
 
   for (const selected of selectedValues) {
@@ -160,7 +180,6 @@ function matchesSelectedCity(car, selectedCity) {
   return CITY_LOCATIONS[selectedCity].has(carLocation);
 }
 
-// Prices below 10,000 EGP are treated as unreliable.
 function parsePrice(value) {
   if (value === null || value === undefined) return null;
 
@@ -193,6 +212,7 @@ function categoricalMatch(selected, actual) {
   const found = normalize(actual);
 
   if (!wanted || !found) return 0;
+
   if (wanted === "any") return 1;
 
   if (
@@ -209,12 +229,18 @@ function categoricalMatch(selected, actual) {
     petrol: ["gasoline", "gas"],
     gasoline: ["petrol", "gas"],
     suv: ["sport utility vehicle"],
+    diesel: ["diesel fuel"],
+    hybrid: ["hybrid electric"],
+    electric: ["ev", "electric vehicle"],
+    van: ["mpv", "minivan"],
   };
 
   return (
     (aliases[wanted] ?? []).includes(found) ||
     (aliases[found] ?? []).includes(wanted)
-  ) ? 1 : 0;
+  )
+    ? 1
+    : 0;
 }
 
 function getBudgetScore(budget, car) {
@@ -231,13 +257,18 @@ function getBudgetScore(budget, car) {
 
   if (price <= maxBudget) return 1;
 
-  return Math.max(0, 1 - (price - maxBudget) / maxBudget);
+  return Math.max(
+    0,
+    1 - (price - maxBudget) / maxBudget
+  );
 }
 
 function getQuestionField(question) {
   const category = normalize(question.category).replace(/\s+/g, "_");
 
   if (BUDGET_CATEGORIES.has(category)) return "budget";
+
+  if (category === "usage") return null;
 
   return CATEGORY_FIELDS[category] ?? null;
 }
@@ -267,112 +298,258 @@ function getYearScore(selected, actualYear) {
   return null;
 }
 
-export function calculateCarRecommendation(car, answerGroups, allCars = []) {
-  let weightedScore = 0;
-  let totalWeight = 0;
-  let scoredQuestions = 0;
+// "6 or more" means at least 6 seats.
+// Other options use their stored numeric value.
+function getMinimumSeats(group) {
+  const selectedOptions = group.options ?? [];
 
-  const reasons = [];
+  for (const option of selectedOptions) {
+    const text = normalize(option.text);
+    const value = normalize(option.value);
 
-  const priorities = answerGroups
-    .filter(group => normalize(group.question.category) === "priorities")
-    .flatMap(group => getSelectedValues(group))
-    .map(normalize);
+    const moreMatch = text.match(
+      /(\d+)\s*(?:or more|and more|\+)/
+    );
 
-  const priorityWeights = {
+    if (moreMatch) {
+      return Number(moreMatch[1]);
+    }
+
+    const numericValue = Number(value);
+
+    if (Number.isFinite(numericValue) && numericValue > 0) {
+      return numericValue;
+    }
+  }
+
+  return null;
+}
+
+function getPriorities(answerGroups) {
+  return new Set(
+    answerGroups
+      .filter((group) => getCategory(group) === "priorities")
+      .flatMap((group) => getSelectedValues(group))
+      .map(normalize)
+  );
+}
+
+function isPriorityMatch(field, priorities) {
+  const priorityFields = {
     performance: "performance",
     safety: "safety",
     comfort: "comfort",
-    fuel_economy: "fuel_economy",
-    low_maintenance: "low_maintenance",
+    fuel_economy: "fuel economy",
+    low_maintenance: "low maintenance",
   };
 
+  const selectedFields = new Set(
+    Object.entries(priorityFields)
+      .filter(([key, value]) =>
+        priorities.has(key) || priorities.has(value)
+      )
+      .map(([key]) => key)
+  );
+
+  return selectedFields.has(field);
+}
+
+function getNumericScore(selected, actual, allCars, field) {
+  const direction = normalize(selected);
+
+  if (direction === "high" || direction === "excellent") {
+    const values = allCars
+      .map((item) => Number(item[field]))
+      .filter(Number.isFinite);
+
+    if (!values.length) return null;
+
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+
+    if (max === min) return 1;
+
+    return Math.max(0, Math.min(1, (actual - min) / (max - min)));
+  }
+
+  if (direction === "low") {
+    const values = allCars
+      .map((item) => Number(item[field]))
+      .filter(Number.isFinite);
+
+    if (!values.length) return null;
+
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+
+    if (max === min) return 1;
+
+    return Math.max(0, Math.min(1, (max - actual) / (max - min)));
+  }
+
+  return null;
+}
+
+// Hard constraints are enforced only when the relevant car data exists.
+// Missing data is not treated as a match or as a mismatch.
+function passesHardConstraints(car, answerGroups) {
+  for (const group of answerGroups) {
+    const category = getCategory(group);
+
+    if (category === "budget") {
+      const budget = Number(group.value);
+      const price = getCandidatePrice(car);
+
+      if (
+        Number.isFinite(budget) &&
+        budget > 0 &&
+        price !== null &&
+        price > budget
+      ) {
+        return false;
+      }
+    }
+
+    if (category === "seats") {
+      const requiredSeats = getMinimumSeats(group);
+      const actualSeats = Number(car.seats);
+
+      if (
+        requiredSeats !== null &&
+        Number.isFinite(actualSeats) &&
+        actualSeats > 0 &&
+        actualSeats < requiredSeats
+      ) {
+        return false;
+      }
+    }
+
+    if (category === "condition") {
+      const selectedValues = getSelectedValues(group)
+        .map(normalize)
+        .filter((value) => value !== "any");
+
+      const actualCondition = normalize(car.condition);
+
+      if (
+        selectedValues.length > 0 &&
+        actualCondition
+      ) {
+        const matches = selectedValues.some(
+          (value) => categoricalMatch(value, actualCondition) === 1
+        );
+
+        if (!matches) return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+export function calculateCarRecommendation(
+  car,
+  answerGroups,
+  allCars = []
+) {
+  let weightedScore = 0;
+  let possibleWeight = 0;
+  let availableWeight = 0;
+  let scoredQuestions = 0;
+
+  const reasons = [];
+  const priorities = getPriorities(answerGroups);
   const carYear = getValidCarYear(car);
 
   for (const group of answerGroups) {
     const question = group.question;
-    const category = normalize(question.category);
+    const category = getCategory(group);
+
+    if (
+      category === "priorities" ||
+      category === "location"
+    ) {
+      continue;
+    }
+
     const field = getQuestionField(question);
 
-    if (category === "priorities") continue;
+    const selectedValues =
+      category === "budget"
+        ? [group.value].filter(
+            (value) => value !== null && value !== undefined
+          )
+        : getSelectedValues(group);
 
-    if (["usage", "condition", "location"].includes(category)) continue;
+    if (!selectedValues.length) continue;
 
-    if (!field) continue;
+    const baseWeight = getEffectiveWeight(question, category);
 
-    const weight = Math.max(1, Number(question.weight) || 1);
-
-    let questionScore;
-    let actual;
+    let questionScore = null;
+    let actual = null;
 
     if (field === "budget") {
-      if (group.value === null || group.value === undefined) continue;
-
       questionScore = getBudgetScore(group.value, car);
-
-      if (questionScore === null) continue;
     } else if (field === "year") {
-      const selectedValues = getSelectedValues(group);
+      if (carYear !== null) {
+        const scores = selectedValues
+          .map((value) => getYearScore(value, carYear))
+          .filter((score) => score !== null);
 
-      if (!selectedValues.length || carYear === null) continue;
+        if (scores.length) {
+          questionScore = Math.max(...scores);
+        }
+      }
+    } else if (field === "seats") {
+      actual = Number(car.seats);
 
-      const scores = selectedValues
-        .map(value => getYearScore(value, carYear))
-        .filter(score => score !== null);
+      if (Number.isFinite(actual) && actual > 0) {
+        const requiredSeats = getMinimumSeats(group);
 
-      if (!scores.length) continue;
-
-      questionScore = Math.max(...scores);
-    } else {
-      const selectedValues = getSelectedValues(group);
-
-      if (!selectedValues.length) continue;
-
+        if (requiredSeats !== null) {
+          questionScore = actual >= requiredSeats ? 1 : 0;
+        }
+      }
+    } else if (field) {
       actual = car[field];
 
       if (
-        actual === null ||
-        actual === undefined ||
-        actual === ""
+        actual !== null &&
+        actual !== undefined &&
+        actual !== ""
       ) {
-        continue;
-      }
-
-      const scores = selectedValues.map(value => {
-        if (typeof actual === "number") {
-          const direction = normalize(value);
-
-          if (direction === "high" || direction === "excellent") {
-            const values = allCars
-              .map(item => Number(item[field]))
-              .filter(Number.isFinite);
-
-            if (!values.length) return 0;
-
-            const min = Math.min(...values);
-            const max = Math.max(...values);
-
-            return max === min ? 1 : (actual - min) / (max - min);
+        const scores = selectedValues.map((value) => {
+          if (typeof actual === "number") {
+            return getNumericScore(
+              value,
+              actual,
+              allCars,
+              field
+            );
           }
 
-          return 0;
+          return categoricalMatch(value, actual);
+        }).filter((score) => score !== null);
+
+        if (scores.length) {
+          questionScore = Math.max(...scores);
         }
-
-        return categoricalMatch(value, actual);
-      });
-
-      questionScore = Math.max(...scores);
+      }
     }
 
-    const priorityMatch = priorities.some(priority => {
-      const priorityField = priorityWeights[priority];
-      return priorityField === field;
-    });
+    // A missing attribute lowers coverage and the overall score.
+    // It is never silently treated as a successful match.
+    const priorityMatch = isPriorityMatch(field, priorities);
+    const finalWeight = baseWeight * (priorityMatch ? 2 : 1);
 
-    const finalWeight = weight * (priorityMatch ? 2 : 1);
+    possibleWeight += finalWeight;
 
+    if (questionScore === null) {
+      continue;
+    }
+
+    availableWeight += finalWeight;
     weightedScore += questionScore * finalWeight;
-    totalWeight += finalWeight;
     scoredQuestions++;
 
     if (questionScore > 0) {
@@ -384,12 +561,23 @@ export function calculateCarRecommendation(car, answerGroups, allCars = []) {
     }
   }
 
+  const score = possibleWeight
+    ? Math.round((weightedScore / possibleWeight) * 100)
+    : 0;
+
+  const dataCoverage = possibleWeight
+    ? Math.round((availableWeight / possibleWeight) * 100)
+    : 0;
+
   return {
-    score: totalWeight
-      ? Math.round((weightedScore / totalWeight) * 100)
-      : 0,
+    score,
+    data_coverage: dataCoverage,
     matched_questions: reasons.length,
     total_scored_questions: scoredQuestions,
+    total_answered_questions: answerGroups.filter((group) => {
+      const category = getCategory(group);
+      return category !== "priorities" && category !== "location";
+    }).length,
     reasons,
   };
 }
@@ -397,26 +585,21 @@ export function calculateCarRecommendation(car, answerGroups, allCars = []) {
 export function rankCars(cars, answerGroups) {
   const selectedCity = getSelectedCity(answerGroups);
 
-  // Filter by city BEFORE calculating recommendation scores.
   const filteredCars = selectedCity
-    ? cars.filter(car => matchesSelectedCity(car, selectedCity))
+    ? cars.filter((car) => matchesSelectedCity(car, selectedCity))
     : cars;
 
-  const budgetGroup = answerGroups.find(group =>
-    BUDGET_CATEGORIES.has(
-      normalize(group.question.category).replace(/\s+/g, "_")
-    )
+  const eligibleCars = filteredCars.filter((car) =>
+    passesHardConstraints(car, answerGroups)
   );
 
-  const maxBudget = Number(budgetGroup?.value);
-
-  return filteredCars
-    .map(car => ({
+  return eligibleCars
+    .map((car) => ({
       ...car,
       recommendation: calculateCarRecommendation(
         car,
         answerGroups,
-        filteredCars
+        eligibleCars
       ),
     }))
     .sort((a, b) => {
@@ -425,24 +608,21 @@ export function rankCars(cars, answerGroups) {
 
       if (scoreDifference !== 0) return scoreDifference;
 
+      const coverageDifference =
+        b.recommendation.data_coverage -
+        a.recommendation.data_coverage;
+
+      if (coverageDifference !== 0) return coverageDifference;
+
       const priceA = getCandidatePrice(a);
       const priceB = getCandidatePrice(b);
 
-      const aWithinBudget =
-        Number.isFinite(maxBudget) &&
-        maxBudget > 0 &&
-        priceA !== null &&
-        priceA <= maxBudget;
-
-      const bWithinBudget =
-        Number.isFinite(maxBudget) &&
-        maxBudget > 0 &&
-        priceB !== null &&
-        priceB <= maxBudget;
-
-      if (aWithinBudget && bWithinBudget && priceA !== priceB) {
+      if (priceA !== null && priceB !== null && priceA !== priceB) {
         return priceA - priceB;
       }
+
+      if (priceA !== null && priceB === null) return -1;
+      if (priceA === null && priceB !== null) return 1;
 
       return (
         String(a.brand ?? "").localeCompare(String(b.brand ?? "")) ||

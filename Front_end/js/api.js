@@ -32,11 +32,17 @@ const ENDPOINTS = {
 // Main API request function
 async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem("token");
+  const isFormData = options.body instanceof FormData;
 
   const headers = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...options.headers
   };
+
+  // Let the browser set the multipart boundary for FormData.
+  if (isFormData) {
+    delete headers["Content-Type"];
+  }
 
   if (token && token !== "demo-token") {
     headers.Authorization = `Bearer ${token}`;
@@ -71,7 +77,6 @@ async function apiRequest(endpoint, options = {}) {
 
   return data;
 }
-
 // Keep compatibility with files using apiFetch
 async function apiFetch(endpoint, options = {}) {
   return apiRequest(endpoint, options);

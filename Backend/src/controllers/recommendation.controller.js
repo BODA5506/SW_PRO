@@ -63,7 +63,8 @@ export async function getRecommendations(req, res, next) {
     if (!answerRows.length) {
       return res.status(400).json({
         success: false,
-        message: "Please answer the questionnaire before requesting recommendations",
+        message:
+          "Please answer the questionnaire before requesting recommendations",
       });
     }
 
@@ -123,6 +124,7 @@ export async function getRecommendations(req, res, next) {
     ]);
 
     // 4. Normalize imported listings.
+    // Imported listings currently have no image_url field.
     const importedCandidates = importedListings.map((listing) => ({
       id: String(listing.id),
       source: "imported",
@@ -144,6 +146,8 @@ export async function getRecommendations(req, res, next) {
       date_posted: listing.date_posted,
       features: listing.features,
       detail_link: listing.detail_link,
+
+      image_url: null,
     }));
 
     // 5. Normalize showroom listings.
@@ -170,6 +174,9 @@ export async function getRecommendations(req, res, next) {
         performance: car.performance,
         low_maintenance: car.low_maintenance,
         description: car.description,
+
+        // Image stored in the cars table.
+        image_url: car.image_url,
 
         price: listing.price.toString(),
         condition: listing.condition,
@@ -235,7 +242,7 @@ export async function getRecommendations(req, res, next) {
         method: "Weighted matching score",
         score_range: "0-100",
         note:
-          "Unavailable attributes are excluded from scoring. Budget matching uses listing prices.",
+          "Recommendations are ranked by weighted matching. Missing attributes reduce data coverage, while budget matching uses listing prices. Cars exceeding the selected budget are excluded.",
       },
 
       recommendations,
