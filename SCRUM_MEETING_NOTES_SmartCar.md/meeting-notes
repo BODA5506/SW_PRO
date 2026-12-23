@@ -1,0 +1,100 @@
+# Scrum Meeting Notes — SmartCar (CarMatch)
+
+> **Important:** This is a documentation template and a draft based on known project work. Before committing it as an official meeting record, fill in the real meeting date, attendees, and confirm that the discussion and decisions actually happened. Do not invent attendance or meeting dates.
+
+## Meeting 1 — Phase 2 Progress Review
+
+- **Date:** [19/11/2026]
+- **Time:** [10-2]
+- **Location / Platform:** [in campus]
+- **Facilitator:** [Abdelrahman_Mohamed]
+- **Note taker:** [Abdelrahman_Mohamed]
+- **Attendees:** [All team]
+- **Absent:** [Not]
+
+### Sprint Goal
+Review the SmartCar / CarMatch implementation and identify the engineering, documentation, testing, and DevOps work required for Phase 2.
+
+### Progress Report
+Confirm each item with the team before treating it as completed.
+
+| Area | Reported project status | Evidence to review |
+|---|---|---|
+| Frontend and backend integration | Implemented | Deployed application and API requests |
+| Authentication and roles | Implemented | Registration, login, protected routes |
+| Database | PostgreSQL with Prisma | Schema and migration history |
+| Car recommendations | Implemented; affected by available vehicle data | Recommendation service and quiz flow |
+| Showroom management | Implemented | Owner dashboard and listing endpoints |
+| Car image upload | Implemented for listing creation | Cloudinary upload and saved image URL |
+| Backend tests | 27 tests previously reported passing | Latest local test output and Actions run |
+| Live deployment | Frontend and backend deployed on Vercel | Verify both live URLs |
+
+### Discussion Points
+- Review the quality and completeness of the recommendation results, especially missing vehicle attributes.
+- Review the current backend test coverage against the core user journeys.
+- Review GitHub branch, commit, and Pull Request history for each team member.
+- Review the repository README and correct setup/deployment instructions.
+- Plan the missing or incomplete SRS and UML / architecture documentation.
+- Review GitHub Actions triggers and determine whether automated deployment is configured.
+- Create and maintain GitHub Milestones and link the existing backlog Issues to them.
+
+
+
+### Action Items
+
+| Action item | Owner | Due date | Status |
+|---|---|---|---|
+| Review and update README.md | [Abdelrahman_Mohamed] | [23/12/2026] | To do |
+| Create Phase 2 GitHub Milestone(s) and assign Issues | [Abdelrahman] | [1/12/2026] | To do |
+| Add dated Scrum meeting notes to the repository | [Abdelrahman] | [1/12/2026] | To do |
+| Complete Use Case, Class, Sequence, Activity, ERD and architecture diagrams | [Abdelrahman_Mohamed& Yossef] | [20/11/026] | To do |
+| Verify GitHub Actions branch and path filters | [All] |  | To do |
+| Verify CI and decide whether a deployment workflow is needed | [Abdelrahman_Mohamed & Abdelrahman_Gamal] | [25/11/2026] | To do |
+
+### Next Meeting
+- **Proposed date:** [15/12/2026]
+- **Expected outcome:** Review action-item completion and prepare the Phase 2 discussion/demo.
+
+---
+
+## Meeting 2 — Sprint Follow-up
+
+- **Date:** [15/12/2026]
+- **Time:** [2.30-4.30]
+- **Location / Platform:** [In campus]
+- **Facilitator:** [Abdelrahman_Mohamed]
+- **Note taker:** [Abdeelrahman_Mohamed]
+- **Attendees:** [All]
+
+### Sprint Goal
+Review progress against the previous meeting's action items and validate Phase 2 deliverables.
+
+### Previous Action Items Review
+
+| Previous action | Result / evidence | Status |
+|---|---|---|
+| README update | [PR or commit link] | [Done / In progress / Blocked] |
+| Milestones and backlog | [Milestone / Issue links] | [Done / In progress / Blocked] |
+| Scrum notes | [File link] | [Done / In progress / Blocked] |
+| SRS and diagrams | [Document links] | [Done / In progress / Blocked] |
+| CI/CD verification | [Actions run / deployment link] | [Done / In progress / Blocked] |
+| Individual feature evidence | [PR and commit links per member] | [Done / In progress / Blocked] |
+
+### What Went Well
+Descripe the requirement of phase2 and chaeck what we done 
+### What Needs Improvement
+improve Backend archticture && frontend theme && database data
+
+
+
+### New Action Items
+
+| Action item | Owner | Due date | Status |
+|---|---|---|---|
+| [improve_weight_algorithm]   | [Abdelrahman_Mohamed] | [20/12/2026] | To do |
+| [improve_showroom&&showroomcar]  | [Abdelrahman_Mohamed] | [20/12/2026] | To do |
+| [review_ci/cd]   | [Abdelrahman_Mohamed] | [20/12/2026] | To do |
+| [improve_signup&&authentication_method]   | [Abdelrahman_Gamal] | [20/12/2026] | To do |
+| [improve_frontend_theme]   | [khadija] | [20/12/2026] | To do |
+| [improve_database_data]   | [yossef] | [20/12/2026] | To do |
+
